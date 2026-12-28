@@ -2,13 +2,19 @@
 //
 // Browsers stay silent until the page has been tapped or a key pressed, so
 // anything played before then is skipped.
+//
+// The page needs game.js, sound.css and #sound, a button that turns them off and
+// on. That is remembered for every game.
 const Sound = (() => {
     'use strict';
 
     // How late a sound can be before it is better left out.
     const LATEST_MS = 1000;
 
+    const buttonEl = document.getElementById('sound');
+
     let context = null;
+    let isOn = GameHub.load('sound').isOn !== false;
 
     function unlock() {
         context ??= new AudioContext();
@@ -25,7 +31,7 @@ const Sound = (() => {
 
     // Calls schedule(start) once sound is on, with the time to start at.
     async function play(delay, schedule) {
-        if (!context) {
+        if (!context || !isOn) {
             return;
         }
         const asked = performance.now();
@@ -34,7 +40,7 @@ const Sound = (() => {
         } catch {
             return;
         }
-        if (performance.now() - asked < LATEST_MS) {
+        if (isOn && performance.now() - asked < LATEST_MS) {
             schedule(context.currentTime + delay);
         }
     }
@@ -97,6 +103,22 @@ const Sound = (() => {
             });
         });
     }
+
+    // ----- Turning it off -----
+
+    function drawButton() {
+        buttonEl.setAttribute('aria-pressed', isOn);
+        buttonEl.title = isOn ? 'Sound is on' : 'Sound is off';
+    }
+
+    buttonEl.addEventListener('click', () => {
+        isOn = !isOn;
+        GameHub.save('sound', { isOn });
+        drawButton();
+        // Shows that it works, and how loud it is.
+        tones([880]);
+    });
+    drawButton();
 
     return { dice, tones };
 })();
