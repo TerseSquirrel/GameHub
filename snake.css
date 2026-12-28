@@ -14,13 +14,27 @@ body {
     overflow: hidden;
 }
 
+/* Phones and tablets get their own directions. */
+.touch-hint {
+    display: none;
+}
+
 @media (hover: none), (max-width: 480px) {
     .game {
-        --controls-height: 255px;
+        --controls-height: 300px;
+    }
+
+    .key-hint {
+        display: none;
+    }
+
+    .touch-hint {
+        display: inline;
     }
 
     .hint {
-        display: none;
+        font-size: 0.9rem;
+        line-height: 1.3;
     }
 }
 
@@ -32,11 +46,19 @@ body {
 }
 
 @media (orientation: landscape) and (max-height: 480px) {
-    .toolbar {
-        gap: 8px;
+    .game {
+        row-gap: 7px;
+    }
+
+    .game h1 {
+        font-size: 2rem;
     }
 
     .hint {
-        display: none;
+        font-size: 0.8rem;
+    }
+
+    .toolbar {
+        gap: 8px;
     }
 }

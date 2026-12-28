@@ -6,10 +6,10 @@
     <title>Daily Word Guess - Game Hub</title>
     <link rel="stylesheet" href="style.css?v=2">
     <link rel="stylesheet" href="game.css?v=1">
-    <link rel="stylesheet" href="daily-word-guess.css?v=1">
+    <link rel="stylesheet" href="daily-word-guess.css?v=2">
     <script src="game.js?v=1" defer></script>
     <script src="daily-word-guess-words.js?v=1" defer></script>
-    <script src="daily-word-guess.js?v=1" defer></script>
+    <script src="daily-word-guess.js?v=2" defer></script>
 </head>
 <body>
     <main class="game">
@@ -37,7 +37,7 @@
             <li><span data-mark="near" aria-hidden="true">B</span> Wrong place</li>
             <li><span data-mark="none" aria-hidden="true">C</span> Not in word</li>
         </ul>
-        <p class="hint">Find the word in six tries. Type or tap letters, then press Enter.</p>
+        <p class="hint" id="hint">Find the word in six tries. <span class="key-hint">Type or tap letters, then press Enter.</span></p>
         <p class="sr-only" id="announcer" aria-live="polite"></p>
     </main>
 

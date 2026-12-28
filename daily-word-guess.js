@@ -35,6 +35,7 @@
     const messageEl = document.getElementById('message');
     const announcerEl = document.getElementById('announcer');
     const newGameEl = document.getElementById('new-game');
+    const hintEl = document.getElementById('hint');
     const panelEl = document.getElementById('panel');
     const shareEl = document.getElementById('share');
     const shareTextEl = document.getElementById('share-text');
@@ -352,6 +353,7 @@
         document.getElementById('streak').textContent = currentStreak();
         document.getElementById('streak-box').hidden = !daily;
         newGameEl.hidden = daily;
+        hintEl.hidden = isOver(game);
         levelEl.value = mode;
     }
 
