@@ -1,0 +1,309 @@
+/* The first part is shared with Light Trails, which has more in its own file. */
+
+/* Swipes steer from anywhere on the page, so they must not scroll it. */
+body {
+    touch-action: pinch-zoom;
+}
+
+.game {
+    --controls-height: 384px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.game-select {
+    min-width: 0;
+    padding: 8px 6px;
+}
+
+.stage {
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.stage canvas {
+    position: absolute;
+    inset: 0;
+}
+
+/* Keeps the board still when the text changes. */
+.turn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.5em;
+    font-size: 1.05rem;
+    line-height: 1.25;
+}
+
+.scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 220px));
+}
+
+.player {
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.player-name {
+    flex: 1;
+}
+
+/* The same color and pattern as on the board. */
+.player::before {
+    content: '';
+    flex-shrink: 0;
+    width: 26px;
+    height: 13px;
+    border-radius: 7px;
+}
+
+.player[data-seat='0']::before {
+    background: #ffe9a0;
+}
+
+.player[data-seat='1']::before {
+    background: repeating-linear-gradient(90deg, #5bb8f5 0 4px, #0f4a78 4px 7px);
+}
+
+.player[data-seat='2']::before {
+    background: radial-gradient(circle, #ffe2c4 2px, transparent 2.6px) 0 0 / 8.7px 13px, #ef7d2e;
+}
+
+.player[data-seat='3']::before {
+    background: linear-gradient(#c93b80 0 5px, #ffc4de 5px 8px, #c93b80 8px);
+}
+
+/* Those who are out this round. */
+.scores[data-out~='0'] .player[data-seat='0'],
+.scores[data-out~='1'] .player[data-seat='1'],
+.scores[data-out~='2'] .player[data-seat='2'],
+.scores[data-out~='3'] .player[data-seat='3'] {
+    border-color: #5f717e;
+    background-color: #5f717e;
+}
+
+.scores[data-out~='0'] .player[data-seat='0'] .player-name,
+.scores[data-out~='1'] .player[data-seat='1'] .player-name,
+.scores[data-out~='2'] .player[data-seat='2'] .player-name,
+.scores[data-out~='3'] .player[data-seat='3'] .player-name {
+    text-decoration: line-through;
+}
+
+.count {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-size: 26cqw;
+    font-weight: bold;
+    text-shadow: 0 0 12px #17212b, 0 0 4px #17212b;
+    pointer-events: none;
+}
+
+.cover {
+    background-color: rgba(23, 33, 43, 0.5);
+}
+
+/* Leaves the end of a round in sight. */
+.cover-end {
+    top: auto;
+    background: none;
+}
+
+.cover-end .cover-title {
+    border: 2px solid #17212b;
+    font-size: 1.1rem;
+}
+
+.lobby {
+    touch-action: auto;
+}
+
+/* Four people with long names have to fit. */
+.lobby-wait {
+    gap: 7px;
+    width: 100%;
+}
+
+.lobby-code {
+    font-size: clamp(2.25rem, 12cqw, 4rem);
+}
+
+.lobby-wait .game-button {
+    padding: 9px 20px;
+}
+
+.lobby-players {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+}
+
+.lobby-players li {
+    overflow: hidden;
+    padding: 3px 8px;
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Phones and tablets get their own directions. */
+.touch-hint {
+    display: none;
+}
+
+@media (hover: none), (max-width: 480px) {
+    .key-hint {
+        display: none;
+    }
+
+    .touch-hint {
+        display: inline;
+    }
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 342px;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    .toolbar .game-button,
+    .game-select {
+        padding: 10px 8px;
+        font-size: 0.85rem;
+    }
+
+    .hint {
+        padding: 0;
+        font-size: 0.88rem;
+        line-height: 1.3;
+    }
+
+    .turn {
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .toolbar {
+        gap: 4px;
+    }
+
+    .toolbar .game-button,
+    .game-select {
+        padding: 10px 5px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    .player {
+        gap: 5px;
+        padding: 1px 6px;
+        font-size: 0.8rem;
+    }
+
+    .player::before {
+        width: 20px;
+    }
+}
+
+/* Small phones: the title goes beside the back link. */
+@media (orientation: portrait) and (max-height: 660px) {
+    .game {
+        --controls-height: 298px;
+        gap: 6px;
+    }
+
+    .game h1,
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -36px 10px 0 0;
+        font-size: 1.8rem;
+        line-height: 1.1;
+    }
+}
+
+@media (orientation: portrait) and (max-height: 600px) {
+    body {
+        padding: 6px 5px;
+    }
+
+    .game {
+        --controls-height: 274px;
+    }
+
+    .hint {
+        font-size: 0.8rem;
+        line-height: 1.2;
+    }
+
+    .turn {
+        font-size: 0.88rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        row-gap: 7px;
+    }
+
+    .game h1,
+    .game h1.long-title {
+        justify-self: end;
+        margin: -40px 0 0;
+        font-size: 1.6rem;
+        line-height: 1.3;
+    }
+
+    .toolbar {
+        gap: 5px;
+    }
+
+    .toolbar .game-button,
+    .game-select {
+        padding: 8px 6px;
+        font-size: 0.78rem;
+    }
+
+    .scores {
+        gap: 4px;
+    }
+
+    .player {
+        gap: 4px;
+        padding: 1px 5px;
+        font-size: 0.78rem;
+    }
+
+    .player::before {
+        width: 16px;
+        height: 11px;
+    }
+
+    .turn {
+        min-height: 3.75em;
+        font-size: 0.88rem;
+    }
+
+    .hint {
+        padding: 0;
+        font-size: 0.8rem;
+        line-height: 1.25;
+    }
+}
+
+@media (orientation: landscape) and (max-width: 640px) {
+    .game h1,
+    .game h1.long-title {
+        font-size: 1.2rem;
+        line-height: 1.7;
+    }
+}

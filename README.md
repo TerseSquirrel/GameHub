@@ -6,7 +6,7 @@ Play it here: https://achey.net/GameHub/
 
 ## Status
 
-All the one and two player games are playable. The other games on the index page are "Coming Soon" placeholders.
+All the one and two player games and some multiplayer games are playable. The other games on the index page are "Coming Soon" placeholders.
 
 ## How it works
 
@@ -21,10 +21,11 @@ Clone the repository and open `index.html` in a browser. There is nothing to ins
 
 ## Playing online
 
-Two player games can be played against the computer, on one device, or online by sharing a link or code. Online games go through a small service in `server/`, which runs on Cloudflare Workers. Each game gets its own room (a Durable Object) that keeps the state, checks every move, and sends each player only what they may see. A room is deleted when a player leaves, or after a week without use.
+Two player and multiplayer games can be played against the computer, on one device, or online by sharing a link or code. A few leave out a way of playing that doesn't suit them. Online games go through a small service in `server/`, which runs on Cloudflare Workers. Each game gets its own room (a Durable Object) that keeps the state, checks every move, and sends each player only what they may see. A room is deleted when a player leaves a two player game or everyone leaves a multiplayer one, or after a week without use.
 
 - `<game>-rules.js` holds a game's rules. The page and the service both use it, so deploy the service whenever one changes.
 - `versus.js` runs the parts every two player game shares: opponents, turns, scores and saving.
+- `party.js` does the same for games with more players, where the host starts each round and people can join or leave.
 - `online.js` connects a page to its room.
 - To try it locally, run `npx wrangler dev` in `server/`, serve this folder on another port, such as with `python -m http.server 8000`, and open http://localhost:8000. Pages on `localhost` use the local service.
 - To deploy the service, run `npx wrangler deploy` in `server/`.

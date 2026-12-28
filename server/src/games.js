@@ -5,9 +5,12 @@ import '../../checkers-rules.js';
 import '../../chess-rules.js';
 import '../../four-in-a-row-rules.js';
 import '../../go-rules.js';
+import '../../light-trails-rules.js';
 import '../../reversi-rules.js';
 import '../../sea-battle-rules.js';
+import '../../snake-arena-rules.js';
 import '../../tic-tac-toe-rules.js';
+import '../../yacht-dice-rules.js';
 
 // Players are numbered by seat, from 0. States are plain JSON and are never
 // changed in place. Each two player game has:
@@ -46,7 +49,10 @@ export const games = {
     chess: globalThis.ChessRules,
     'four-in-a-row': globalThis.FourInARowRules,
     go: globalThis.GoRules,
+    'light-trails': globalThis.LightTrailsRules,
     reversi: globalThis.ReversiRules,
     'sea-battle': globalThis.SeaBattleRules,
+    'snake-arena': globalThis.SnakeArenaRules,
     'tic-tac-toe': globalThis.TicTacToeRules,
+    'yacht-dice': globalThis.YachtDiceRules,
 };

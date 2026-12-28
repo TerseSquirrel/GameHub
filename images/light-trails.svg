@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
+    <rect width="200" height="150" fill="#f0f0f0"/>
+    <rect x="35" y="10" width="130" height="130" rx="4" fill="#1b2430"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M46 36H94V62H70" stroke="#8a6d1c" stroke-width="12"/>
+        <path d="M46 36H94V62H70" stroke="#ffe9a0" stroke-width="8.5"/>
+        <path d="M154 28H122V88H84" stroke="#1c5b86" stroke-width="12"/>
+        <path d="M154 28H122V88H84" stroke="#5bb8f5" stroke-width="8.5"/>
+        <path d="M154 28H122V88H84" stroke="#0f4a78" stroke-width="8" stroke-linecap="butt" stroke-dasharray="4 9"/>
+        <path d="M54 130V112H146V62" stroke="#6b1540" stroke-width="12"/>
+        <path d="M54 130V112H146V62" stroke="#c93b80" stroke-width="8.5"/>
+        <path d="M54 130V112H146V62" stroke="#ffc4de" stroke-width="3"/>
+    </g>
+    <g stroke="#17212b" stroke-width="2" stroke-linejoin="round">
+        <path d="M53 62L74 51L69 62L74 73Z" fill="#ffe9a0"/>
+        <path d="M65 88L86 77L81 88L86 99Z" fill="#5bb8f5"/>
+        <path d="M146 44L135 65L146 60L157 65Z" fill="#c93b80"/>
+    </g>
+</svg>

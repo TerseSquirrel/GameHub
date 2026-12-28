@@ -1,0 +1,26 @@
+/* Most of the layout is in snake-arena.css. */
+.stage {
+    background-color: #1b2430;
+}
+
+/* Beside the back link, the longer title needs to be smaller. */
+@media (orientation: portrait) and (max-height: 660px) {
+    .game h1.long-title {
+        font-size: 1.6rem;
+        line-height: 1.25;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game h1.long-title {
+        font-size: 1.35rem;
+        line-height: 1.5;
+    }
+}
+
+@media (orientation: landscape) and (max-width: 640px) {
+    .game h1.long-title {
+        font-size: 1.05rem;
+        line-height: 1.9;
+    }
+}
