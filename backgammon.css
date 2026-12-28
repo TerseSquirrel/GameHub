@@ -208,7 +208,29 @@
 
 .dice {
     left: 0;
-    pointer-events: none;
+    padding: 0;
+    border: none;
+    background: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dice:not(:disabled) {
+    cursor: pointer;
+}
+
+.dice:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+}
+
+.swap {
+    width: calc(var(--unit) * 0.7);
+    height: calc(var(--unit) * 0.7);
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .actions {

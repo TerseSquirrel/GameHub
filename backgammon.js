@@ -237,8 +237,8 @@
     let info = null;
     let shownView = '';
     let pending = [];
-    // The step just undone, or null. Tapping that checker again uses another die.
-    let undone = null;
+    // Whether the player has swapped the dice, to use the lower one first.
+    let isLowFirst = false;
     // Whether the dice in the latest state have yet to be shown.
     let isNewRoll = false;
     // The other player's turn being shown step by step, or null.
@@ -256,19 +256,18 @@
         return { sides, dice, steps };
     }
 
-    // A tapped checker moves by the highest die it can. Undo is there for anyone
-    // who wanted something else.
+    // The dice in the order they are used, which is the order they are shown in.
+    const inOrder = (dice) => [...dice].sort((a, b) => (isLowFirst ? a - b : b - a));
+
+    // A tapped checker moves by the first die it can.
     function press(spot) {
         const place = placeOf(spot, info.me);
-        const dice = current().steps.filter(({ from }) => from === place)
-            .map(({ die }) => die).sort((a, b) => b - a);
-        if (!dice.length) {
-            return;
+        const [die] = inOrder(current().steps.filter(({ from }) => from === place)
+            .map((step) => step.die));
+        if (die) {
+            pending.push([place, die]);
+            versus.redraw();
         }
-        const refused = undone?.[0] === place ? dice.indexOf(undone[1]) : -1;
-        pending.push([place, dice[(refused + 1) % dice.length]]);
-        undone = null;
-        versus.redraw();
     }
 
     // ----- Sounds -----
@@ -323,7 +322,7 @@
         info = next;
         shownView = text;
         pending = [];
-        undone = null;
+        isLowFirst = false;
         isNewRoll = !next.isWaiting;
         const { last, turns, sides } = next.view;
         if (before && last && before.mode === next.mode && before.view.turns === turns - 1
@@ -447,19 +446,23 @@
         6: [[2.5, 2.3], [7.5, 2.3], [2.5, 5], [7.5, 5], [2.5, 7.7], [7.5, 7.7]],
     };
 
+    const SWAP_ICON = '<svg class="swap" viewBox="0 0 10 10"><path d="M1 3.2h8L6.8 1M9 6.8H1L3.2 9"/></svg>';
+
     // left is the dice still to be played. The others are faded.
-    function drawDice(seat, dice, left) {
+    function drawDice(seat, dice, left, canSwap = false) {
         const unused = [...left];
-        diceEl.innerHTML = dice.map((die) => {
+        diceEl.disabled = !canSwap;
+        diceEl.innerHTML = inOrder(dice).map((die) => {
             const i = unused.indexOf(die);
             if (i >= 0) {
                 unused.splice(i, 1);
             }
             const dots = DOTS[die].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1"/>`).join('');
             return `<svg class="die ${SIDES[seat].toLowerCase()}${i < 0 ? ' used' : ''}" viewBox="0 0 10 10">${dots}</svg>`;
-        }).join('');
-        diceEl.setAttribute('aria-label',
-            dice.length ? `${SIDES[seat]} rolled ${dice[0]} and ${dice[1]}` : '');
+        }).join(canSwap ? SWAP_ICON : '');
+        const [first, second] = inOrder(dice);
+        diceEl.setAttribute('aria-label', dice.length
+            ? `${SIDES[seat]} rolled ${first} and ${second}${canSwap ? `. Use ${second} first` : ''}` : '');
     }
 
     // How many of a side's checkers in each place arrived during a turn, and
@@ -503,7 +506,8 @@
             const shown = replay || { ...view.last, left: [] };
             drawDice(shown.seat, Rules.diceToPlay(shown.dice), shown.left);
         } else {
-            drawDice(view.turn, Rules.diceToPlay(view.dice), now.dice);
+            drawDice(view.turn, Rules.diceToPlay(view.dice), now.dice,
+                now.steps.length > 0 && now.dice.length === 2 && now.dice[0] !== now.dice[1]);
             if (isNewRoll) {
                 isNewRoll = false;
                 soundRoll();
@@ -511,7 +515,7 @@
         }
         const pips = [viewer, 1 - viewer].map((seat) => pipsLeft(sides[seat]));
         pipsEl.textContent = pips.join(' - ');
-        hintEl.textContent = `Tap a ringed checker. For the other die, undo and tap again. Home is ${
+        hintEl.textContent = `Tap a ringed checker. Tap the dice to swap which goes first. Home is ${
             mode === 'local' ? 'bottom right (White) or top right (Black)' : 'bottom right'}.`;
         undoEl.hidden = !canPlay;
         doneEl.hidden = !canPlay;
@@ -552,7 +556,12 @@
     // ----- Input -----
 
     undoEl.addEventListener('click', () => {
-        undone = pending.pop();
+        pending.pop();
+        versus.redraw();
+    });
+
+    diceEl.addEventListener('click', () => {
+        isLowFirst = !isLowFirst;
         versus.redraw();
     });
 
