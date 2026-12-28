@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="online.css?v=1">
+    <link rel="stylesheet" href="tic-tac-toe.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="online.js?v=1" defer></script>
+    <script src="tic-tac-toe-rules.js?v=1" defer></script>
+    <script src="tic-tac-toe.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1 class="long-title">Tic-Tac-Toe</h1>
+        <div class="toolbar">
+            <select class="game-select" id="mode" aria-label="Opponent">
+                <option value="easy">Computer: Easy</option>
+                <option value="hard">Computer: Hard</option>
+                <option value="local">Same Device</option>
+                <option value="online">Online</option>
+            </select>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+            <button type="button" class="game-button" id="leave" hidden>Leave</button>
+        </div>
+        <div class="toolbar">
+            <div class="score-box">
+                <span class="score-label" id="name0">You</span>
+                <span class="score-value" id="wins0">0</span>
+            </div>
+            <div class="score-box">
+                <span class="score-label">Draws</span>
+                <span class="score-value" id="draws">0</span>
+            </div>
+            <div class="score-box">
+                <span class="score-label" id="name1">Computer</span>
+                <span class="score-value" id="wins1">0</span>
+            </div>
+        </div>
+        <p class="turn" id="turn" role="status"></p>
+        <div class="board" id="board">
+            <div class="squares" id="squares" role="group" aria-label="Tic-Tac-Toe board"></div>
+            <div id="lobby" hidden></div>
+        </div>
+        <p class="hint">Get three in a row, across, down or diagonally.</p>
+    </main>
+</body>
+</html>

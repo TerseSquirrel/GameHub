@@ -1,0 +1,109 @@
+.game {
+    --controls-height: 355px;
+}
+
+.game [hidden] {
+    display: none;
+}
+
+.game .toolbar .game-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.turn {
+    margin: 0;
+    min-height: 1.4em;
+    color: #2f4f4f;
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.squares {
+    display: grid;
+    grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+    gap: 2.4cqw;
+    position: absolute;
+    inset: 2.4cqw;
+}
+
+.square {
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background-color: #f1f5fa;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.square.open {
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .square.open:hover {
+        background-color: #dce6f2;
+    }
+}
+
+.square.line {
+    background-color: #f3d9a4;
+}
+
+.mark {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 12;
+    animation: mark 0.15s ease-out;
+}
+
+.mark.x {
+    stroke: #285f96;
+}
+
+.mark.o {
+    stroke: #c0202f;
+}
+
+@keyframes mark {
+    from {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 320px;
+        gap: 10px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        row-gap: 8px;
+    }
+
+    .toolbar {
+        gap: 8px;
+    }
+
+    .score-box {
+        min-width: 52px;
+        padding: 4px 6px;
+    }
+
+    .score-label {
+        font-size: 0.7rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mark {
+        animation: none;
+    }
+}

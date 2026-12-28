@@ -6,11 +6,11 @@ Play it here: https://achey.net/GameHub/
 
 ## Status
 
-All the one player games are playable. The other games on the index page are "Coming Soon" placeholders.
+All the one player games and Tic-Tac-Toe are playable. The other games on the index page are "Coming Soon" placeholders.
 
 ## How it works
 
-- **Client-side only.** Every game runs entirely in the browser. There is no server component: no backend, database or accounts.
+- **Client-side.** Games run in the browser, with no accounts. Only playing online against someone else uses a server, described below.
 - **Desktop and mobile.** Every game will be optimized for both, with layouts that fit the screen and support for touch as well as mouse and keyboard.
 - **Static files.** The site is plain files hosted on GitHub Pages.
 - **Native JavaScript, for now.** Games will be written in plain HTML, CSS and JavaScript, with no frameworks and no build step. That may change if a game needs more.
@@ -18,6 +18,15 @@ All the one player games are playable. The other games on the index page are "Co
 ## Running locally
 
 Clone the repository and open `index.html` in a browser. There is nothing to install or build.
+
+## Playing online
+
+Two player games can be played against the computer, on one device, or online by sharing a link or code. Online games go through a small service in `server/`, which runs on Cloudflare Workers. Each game gets its own room (a Durable Object) that keeps the state, checks every move, and sends each player only what they may see. A room is deleted when a player leaves, or after a week without use.
+
+- `<game>-rules.js` holds a game's rules. The page and the service both use it, so deploy the service whenever one changes.
+- `online.js` connects a page to its room.
+- To try it locally, run `npx wrangler dev` in `server/`, serve this folder on another port, such as with `python -m http.server 8000`, and open http://localhost:8000. Pages on `localhost` use the local service.
+- To deploy the service, run `npx wrangler deploy` in `server/`.
 
 ## Updating CSS or JavaScript
 
