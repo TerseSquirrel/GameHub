@@ -468,8 +468,15 @@
                 Rules.mapFor(state, state.turn), state.left[state.turn], () => true));
     }
 
+    function hear(before, { view }) {
+        if (view.board !== before.view.board) {
+            Sound.place(2);
+        }
+    }
+
     const party = Party.createGame({
         name: 'corner-blocks',
+        hear,
         rules: Rules,
         isLong: ({ view }) => view.last.some(Boolean),
         delay: 500,

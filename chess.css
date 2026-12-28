@@ -1,5 +1,5 @@
 .game {
-    --controls-height: 330px;
+    --controls-height: 346px;
 }
 
 /* The same height whatever it says, so the board doesn't jump. */
@@ -173,7 +173,7 @@
 
 @media (max-width: 480px) {
     .game {
-        --controls-height: 300px;
+        --controls-height: 318px;
     }
 
     /* Leaves room for the back link beside it. */
@@ -203,7 +203,7 @@
 /* Small phones. */
 @media (max-width: 480px) and (max-height: 600px) {
     .game {
-        --controls-height: 256px;
+        --controls-height: 268px;
         gap: 6px;
     }
 
@@ -255,5 +255,22 @@
     .hint {
         padding: 0;
         font-size: 0.9rem;
+    }
+}
+
+/* Titles beside the back link leave room for the speaker. */
+@media (orientation: landscape) and (max-height: 480px) {
+    .game h1,
+    .game h1.long-title {
+        justify-self: end;
+        margin-right: 36px;
+        margin-left: 0;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 640px) {
+    .game h1,
+    .game h1.long-title {
+        font-size: 26px;
     }
 }

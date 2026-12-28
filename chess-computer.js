@@ -5,7 +5,7 @@
 // The version of chess-rules.js below has to be raised along with the one in
 // chess.html, and the version of this file is in chess.js.
 if (typeof importScripts === 'function') {
-    importScripts('chess-rules.js?v=1');
+    importScripts('chess-rules.js?v=2');
 }
 
 globalThis.ChessComputer = (() => {
@@ -13,7 +13,7 @@ globalThis.ChessComputer = (() => {
 
     const {
         positionOf, readKey, findMoves, findLegalMoves, makeMove, undoMove, isInCheck,
-        isTooFewPieces, fromOf, toOf, promotionOf,
+        isTooFewPieces, fromOf, toOf, promotionOf, unpack,
     } = globalThis.ChessRules.positions;
 
     // depth   how many moves ahead to look, always following captures further
@@ -515,8 +515,7 @@ globalThis.ChessComputer = (() => {
         } else {
             ({ move } = yield* findBest(state, settings, sliceMs));
         }
-        const promotion = [undefined, undefined, 'n', 'b', 'r', 'q'][promotionOf(move)];
-        return { from: fromOf(move), to: toOf(move), ...(promotion && { promotion }) };
+        return unpack(state, positionOf(state), move);
     }
 
     // All at once, for the worker.

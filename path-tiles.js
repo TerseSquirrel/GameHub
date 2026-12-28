@@ -455,8 +455,19 @@
             && (Rules.result(state) !== null || state.hands[state.turn].length > 0);
     }
 
+    function hear(before, { view, viewer, mode }) {
+        const isNewlyOut = (seat) => view.lost[seat] && !before.view.lost[seat];
+        Sound.place();
+        if (mode !== 'local' && isNewlyOut(viewer)) {
+            Sound.lost();
+        } else if (view.lost.some((_, seat) => isNewlyOut(seat))) {
+            Sound.capture();
+        }
+    }
+
     const party = Party.createGame({
         name: 'path-tiles',
+        hear,
         rules: Rules,
         hasSecrets: true,
         isLong: ({ view }) => view.moves > 0,

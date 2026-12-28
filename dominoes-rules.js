@@ -29,15 +29,27 @@ globalThis.DominoesRules = (() => {
 
     // ----- The line -----
 
-    // The numbers at the two open ends, or null before the first tile.
-    function endsOf({ line }) {
-        return line.length ? [line[0][0], line[line.length - 1][1]] : null;
+    // Whether the first double can be played on across the line too. That is only in
+    // a game with isCross, once it has a tile on both sides of it.
+    const isOpen = ({ line, spinner }) => Number.isInteger(spinner)
+        && spinner > 0 && spinner < line.length - 1;
+
+    // The numbers at the open ends, or null before the first tile. The start and the
+    // end of the line come first, and then the two arms if there are any.
+    function endsOf(state) {
+        const { line, spinner, arms } = state;
+        if (!line.length) {
+            return null;
+        }
+        const ends = [line[0][0], line[line.length - 1][1]];
+        return isOpen(state)
+            ? [...ends, ...arms.map((arm) => arm.at(-1)?.[1] ?? line[spinner][0])] : ends;
     }
 
-    // Which ends a tile fits: 0 is the start of the line and 1 is its end.
+    // Which ends a tile fits, as places in the list above.
     function sidesFor(state, tile) {
         const ends = endsOf(state);
-        return ends ? [0, 1].filter((side) => TILES[tile].includes(ends[side])) : [1];
+        return ends ? ends.flatMap((end, side) => (TILES[tile].includes(end) ? [side] : [])) : [1];
     }
 
     const canPlayFrom = (state, hand) => hand.some((tile) => sidesFor(state, tile).length > 0);
@@ -48,6 +60,9 @@ globalThis.DominoesRules = (() => {
     //   hands, pile  tiles
     //   line         tiles as they lie, each [left, right]
     //   first        where the round's first tile is in the line
+    //   isCross      whether the first double can be played on in four ways
+    //   spinner      where that double is in the line, or null
+    //   arms         the tiles going each way across it, each [near, far]
     //   turn         who plays, or who played last once the round is over
     //   lead         who started the round
     //   drawn        how many tiles they have drawn this turn
@@ -56,7 +71,9 @@ globalThis.DominoesRules = (() => {
     //   lacks        numbers each seat has shown it didn't have
     //   out          who has left
     //   roundEnd     null, or { winner, gained, isBlocked, counts }
-    function deal({ count, scores, out, round }, lead) {
+    function deal({
+        count, scores, out, round, isCross,
+    }, lead) {
         const tiles = shuffle(TILES.map((_, tile) => tile));
         const size = handSize(out.filter((isOut) => !isOut).length);
         return {
@@ -68,6 +85,9 @@ globalThis.DominoesRules = (() => {
             pile: tiles,
             line: [],
             first: 0,
+            isCross,
+            spinner: null,
+            arms: [[], []],
             turn: lead,
             lead,
             drawn: 0,
@@ -169,15 +189,32 @@ globalThis.DominoesRules = (() => {
         }
         const ends = endsOf(state);
         const [low, high] = TILES[tile];
+        if (side > 1) {
+            const laid = low === ends[side] ? [low, high] : [high, low];
+            const arm = [...state.arms[side - 2], laid];
+            return finishTurn({ ...state, arms: replace(state.arms, side - 2, arm) }, tile, side);
+        }
         // The matching number goes against the line.
         const isTurned = ends && (side === 0 ? low === ends[0] : high === ends[1]);
         const laid = isTurned ? [high, low] : [low, high];
+        const added = side === 0 ? 1 : 0;
+        const isSpinner = state.isCross && state.spinner === null && low === high;
+        return finishTurn({
+            ...state,
+            line: side === 0 ? [laid, ...line] : [...line, laid],
+            first: state.first + added,
+            spinner: isSpinner ? (side === 0 ? 0 : line.length)
+                : Number.isInteger(state.spinner) ? state.spinner + added : null,
+        }, tile, side);
+    }
+
+    // Takes a tile that has been laid out of the hand it came from.
+    function finishTurn(state, tile, side) {
+        const { turn, hands } = state;
         const hand = hands[turn].filter((other) => other !== tile);
         const next = {
             ...state,
             hands: replace(hands, turn, hand),
-            line: side === 0 ? [laid, ...line] : [...line, laid],
-            first: state.first + (side === 0 ? 1 : 0),
             did: replace(state.did, turn, { drew: state.drawn, tile, passed: false, side }),
             latest: turn,
         };
@@ -254,8 +291,12 @@ globalThis.DominoesRules = (() => {
         TILES,
         TARGET,
         seats: { min: 2, max: 4 },
-        start: (starter, count) => deal({
-            count, scores: Array(count).fill(0), out: Array(count).fill(false), round: 1,
+        start: (starter, count, options) => deal({
+            count,
+            scores: Array(count).fill(0),
+            out: Array(count).fill(false),
+            round: 1,
+            isCross: options?.variant === 'cross',
         }, starter),
         play,
         result,

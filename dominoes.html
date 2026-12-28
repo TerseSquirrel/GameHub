@@ -6,18 +6,27 @@
     <title>Dominoes - Game Hub</title>
     <link rel="stylesheet" href="style.css?v=2">
     <link rel="stylesheet" href="game.css?v=1">
-    <link rel="stylesheet" href="online.css?v=2">
+    <link rel="stylesheet" href="sound.css?v=2">
+    <link rel="stylesheet" href="online.css?v=3">
     <link rel="stylesheet" href="party.css?v=1">
-    <link rel="stylesheet" href="dominoes.css?v=1">
+    <link rel="stylesheet" href="dominoes.css?v=2">
     <script src="game.js?v=1" defer></script>
-    <script src="online.js?v=3" defer></script>
-    <script src="party.js?v=1" defer></script>
-    <script src="dominoes-rules.js?v=1" defer></script>
-    <script src="dominoes.js?v=1" defer></script>
+    <script src="sound.js?v=3" defer></script>
+    <script src="online.js?v=4" defer></script>
+    <script src="party.js?v=2" defer></script>
+    <script src="dominoes-rules.js?v=2" defer></script>
+    <script src="dominoes.js?v=2" defer></script>
 </head>
 <body>
     <main class="game">
         <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <button type="button" class="sound-button" id="sound" aria-label="Sound" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="speaker" d="M3 9h4l5-4v14l-5-4H3z"/>
+                <path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/>
+                <g class="slash"><path class="edge" d="M4 3l16 18"/><path d="M4 3l16 18"/></g>
+            </svg>
+        </button>
         <h1 class="long-title">Dominoes</h1>
         <div class="toolbar">
             <select class="game-select" id="mode" aria-label="Opponent">
@@ -46,7 +55,11 @@
             <div class="summary" id="summary" hidden></div>
             <div id="lobby" hidden></div>
         </div>
-        <p class="hint">Tap a tile that fits an end of the line.
+        <p class="hint">Tap a tile that fits.
+            <select class="variant" id="variant" aria-label="Rules for doubles">
+                <option value="line">Classic</option>
+                <option value="cross">Four-Way Double</option>
+            </select>
             <button type="button" class="rules-button" id="rules">Rules</button></p>
     </main>
 </body>

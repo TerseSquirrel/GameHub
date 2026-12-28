@@ -470,8 +470,26 @@
         return isSeat(starter) && isSeat(turn) && areFleetsValid && areShotsValid;
     }
 
+    function hear(before, { view, viewer }) {
+        const shooter = view.shots.findIndex((shots, seat) => (
+            shots.length > before.view.shots[seat].length));
+        if (shooter < 0) {
+            Sound.place();
+            return;
+        }
+        if (!view.shots[shooter].at(-1).isHit) {
+            Sound.splash();
+            return;
+        }
+        Sound.boom();
+        if (view.sunk[1 - shooter].length > before.view.sunk[1 - shooter].length) {
+            (shooter === viewer ? Sound.good : Sound.lost)();
+        }
+    }
+
     const versus = Versus.createGame({
         name: 'sea-battle',
+        hear,
         rules: Rules,
         draw,
         chooseMove,

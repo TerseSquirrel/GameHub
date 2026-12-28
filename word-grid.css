@@ -433,3 +433,28 @@ body:has(#popup.visible) .cells {
         animation: none;
     }
 }
+
+/* Titles beside the back link leave room for the speaker. */
+@media (orientation: portrait) and (max-width: 480px) {
+    .game h1,
+    .game h1.long-title {
+        margin-right: 36px;
+        font-size: min(1.7rem, (100vw - 156px) / 6);
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game h1,
+    .game h1.long-title {
+        justify-self: end;
+        margin-right: 36px;
+        margin-left: 0;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 640px) {
+    .game h1,
+    .game h1.long-title {
+        font-size: 15.5px;
+    }
+}

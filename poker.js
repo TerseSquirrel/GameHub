@@ -613,8 +613,57 @@
 
     // ----- Starting -----
 
+    let wonTimer = 0;
+
+    function hear({ view: before }, { view, viewer, mode }) {
+        if (view.hand !== before.hand) {
+            Sound.card(4);
+            return 0;
+        }
+        if (before.end) {
+            return 0;
+        }
+        const did = view.did[before.turn];
+        if (did?.isAllIn) {
+            Sound.chips(5);
+            Sound.alert();
+        } else if (did?.type === 'bet' || did?.type === 'raise') {
+            Sound.chips(4);
+        } else if (did?.type === 'call') {
+            Sound.chips(2);
+        } else if (did?.type === 'check') {
+            Sound.pass();
+        } else {
+            Sound.card();
+        }
+        const fresh = view.board.length - before.board.length;
+        const isSlow = gameEl.classList.contains('suspense');
+        const step = isSlow ? SUSPENSE_MS / 1000 : 0.1;
+        for (let i = 0; i < fresh; i++) {
+            Sound.card(1, 0.3 + i * step);
+        }
+        if (!view.end) {
+            return 0;
+        }
+        // Nobody should hear who won before the last card is up.
+        const wait = isSlow ? fresh * step : 0.4;
+        const isMine = mode === 'local' || view.end.won[viewer] > 0;
+        clearTimeout(wonTimer);
+        wonTimer = setTimeout(() => {
+            if (isMine) {
+                Sound.chips(7);
+            } else if (!view.folded[viewer]) {
+                Sound.lost();
+            }
+        }, wait * 1000);
+        return wait + 0.5;
+    }
+
     const party = Party.createGame({
         name: 'poker',
+        hear,
+        // Looking at the end of a hand isn't a turn.
+        isTurn: ({ view, canPlay }) => canPlay && !view.end,
         rules: Rules,
         draw,
         describe,

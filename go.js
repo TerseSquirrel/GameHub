@@ -837,8 +837,20 @@
             && (state.isScoring ? isSeat(next) : next === null && !state.isDone);
     }
 
+    function hear({ view: { captures } }, { view, viewer, mode }) {
+        const taker = view.captures.findIndex((count, seat) => count > captures[seat]);
+        if (view.isScoring || view.last === 'pass') {
+            Sound.pass();
+        } else if (taker >= 0) {
+            (mode !== 'local' && taker !== viewer ? Sound.lost : Sound.capture)();
+        } else {
+            Sound.place();
+        }
+    }
+
     const versus = Versus.createGame({
         name: 'go',
+        hear,
         rules: Rules,
         draw,
         chooseMove,

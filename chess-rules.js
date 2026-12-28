@@ -5,6 +5,10 @@
 // to the end, and offerDraw: true to offer a draw with it. The other player can
 // then play 'accept-draw' instead of a move. Any other move turns it down.
 //
+// To castle, the king moves two squares. In Chess 960, where the back row starts in
+// a random order, it moves onto its own rook instead. Both end up where they would
+// in ordinary chess.
+//
 // Squares are numbered from 0 at a8, along the rows, to 63 at h1.
 globalThis.ChessRules = (() => {
     'use strict';
@@ -17,20 +21,21 @@ globalThis.ChessRules = (() => {
     const LETTERS = '.PNBRQK';
     const PROMOTIONS = { q: QUEEN, r: ROOK, b: BISHOP, n: KNIGHT };
 
-    const START = 'rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR';
+    const BACK_ROW = 'rnbqkbnr';
     const NO_SQUARE = -1;
     const REPEATS = 3;
     // Fifty moves by each player.
     const QUIET_LIMIT = 100;
 
     // Each way of castling is one bit, kept until its king or rook moves.
-    const CASTLES = [
-        { bit: 1, side: WHITE, king: 60, rook: 63 },
-        { bit: 2, side: WHITE, king: 60, rook: 56 },
-        { bit: 4, side: BLACK, king: 4, rook: 7 },
-        { bit: 8, side: BLACK, king: 4, rook: 0 },
-    ];
     const ALL_CASTLES = 15;
+    // The columns where the king and its rooks start: [king, left rook, right rook].
+    const USUAL_HOMES = [4, 0, 7];
+    // Where the king and rook end up, by whether that is to the right.
+    const castledTo = (from, isRight) => {
+        const row = from - (from % SIZE);
+        return isRight ? { king: row + 6, rook: row + 5 } : { king: row + 2, rook: row + 3 };
+    };
 
     // ----- Where pieces can reach -----
 
@@ -70,24 +75,58 @@ globalThis.ChessRules = (() => {
     const WHITE_PAWN_HITS = reach([[-1, -1], [-1, 1]], 1).map((rays) => rays.flat());
     const BLACK_PAWN_HITS = reach([[1, -1], [1, 1]], 1).map((rays) => rays.flat());
 
-    // The castling that is still possible after something leaves or lands on a square.
-    const KEEPS = Array(SIZE * SIZE).fill(ALL_CASTLES);
-    for (const { bit, king, rook } of CASTLES) {
-        KEEPS[king] &= ~bit;
-        KEEPS[rook] &= ~bit;
+    const squaresFrom = (first, last) => Array.from(
+        { length: last - first + 1 }, (_, i) => first + i);
+
+    // Everything about castling that depends on where the king and rooks start:
+    //   castles  each way to castle. path has the squares that must be empty, apart
+    //            from the king and rook, and walk the ones the king goes over.
+    //   keeps    for each square, the castling still possible after something
+    //            leaves it or lands on it
+    const setups = new Map();
+    function setupFor(homes) {
+        const key = homes.join();
+        if (!setups.has(key)) {
+            const [kingCol, leftCol, rightCol] = homes;
+            const castles = [
+                [1, WHITE, 56, rightCol], [2, WHITE, 56, leftCol],
+                [4, BLACK, 0, rightCol], [8, BLACK, 0, leftCol],
+            ].map(([bit, side, row, rookCol]) => {
+                const king = row + kingCol;
+                const rook = row + rookCol;
+                const to = castledTo(king, rook > king);
+                const ends = [king, rook, to.king, to.rook];
+                return {
+                    bit,
+                    side,
+                    king,
+                    rook,
+                    path: squaresFrom(Math.min(...ends), Math.max(...ends)),
+                    walk: squaresFrom(Math.min(king, to.king), Math.max(king, to.king)),
+                };
+            });
+            const keeps = Array(SIZE * SIZE).fill(ALL_CASTLES);
+            for (const { bit, king, rook } of castles) {
+                keeps[king] &= ~bit;
+                keeps[rook] &= ~bit;
+            }
+            setups.set(key, { castles, keeps });
+        }
+        return setups.get(key);
     }
 
     // ----- Positions -----
     // The working copy of a game, changed in place for speed. The computer player
     // uses these too. Pieces are positive for White and negative for Black, and
-    // moves are packed into a number: from, to and promotion.
+    // moves are packed into a number: from, to and promotion. Castling is always
+    // packed as the king taking its own rook.
 
     const fromOf = (move) => move & 63;
     const toOf = (move) => (move >> 6) & 63;
     const promotionOf = (move) => move >> 12;
 
     // Reads a key made by keyOf.
-    function readKey(key, quiet = 0) {
+    function readKey(key, quiet = 0, homes = USUAL_HOMES) {
         const [board, side, castling, ep] = key.split(' ');
         const cells = Int8Array.from(board, (letter) => {
             const kind = LETTERS.indexOf(letter.toUpperCase());
@@ -95,6 +134,7 @@ globalThis.ChessRules = (() => {
         });
         return {
             cells, side: Number(side), castling: Number(castling), ep: Number(ep), quiet,
+            ...setupFor(homes),
         };
     }
 
@@ -201,44 +241,45 @@ globalThis.ChessRules = (() => {
     }
 
     // The king can't castle out of check or through it.
-    function findCastles({ cells, side, castling }, moves) {
-        for (const { bit, side: owner, king, rook } of CASTLES) {
-            if (!(castling & bit) || owner !== side) {
-                continue;
-            }
-            const step = Math.sign(rook - king);
-            let square = king + step;
-            while (!cells[square]) {
-                square += step;
-            }
-            if (square === rook && !isAttacked(cells, king, -side)
-                && !isAttacked(cells, king + step, -side)) {
-                moves.push(king | ((king + 2 * step) << 6));
+    function findCastles({
+        cells, side, castling, castles,
+    }, moves) {
+        for (const {
+            bit, side: owner, king, rook, path, walk,
+        } of castles) {
+            if ((castling & bit) && owner === side
+                && path.every((square) => !cells[square] || square === king || square === rook)
+                && !walk.some((square) => isAttacked(cells, square, -side))) {
+                moves.push(king | (rook << 6));
             }
         }
     }
 
     // Returns what undoMove needs to put the position back.
     function makeMove(position, move) {
-        const { cells, side, castling, ep, quiet } = position;
+        const {
+            cells, side, castling, ep, quiet, keeps,
+        } = position;
         const from = fromOf(move);
         const to = toOf(move);
         const piece = cells[from];
         const captured = cells[to];
         const isPawn = piece === PAWN * side;
+        const isCastle = captured === ROOK * side;
         cells[from] = 0;
-        cells[to] = promotionOf(move) * side || piece;
+        cells[to] = isCastle ? 0 : promotionOf(move) * side || piece;
         position.ep = NO_SQUARE;
         if (isPawn && to === ep) {
             cells[to + SIZE * side] = 0;
         } else if (isPawn && Math.abs(to - from) === 2 * SIZE) {
             position.ep = (from + to) / 2;
-        } else if (piece === KING * side && Math.abs(to - from) === 2) {
-            cells[to > from ? to + 1 : to - 2] = 0;
-            cells[(from + to) / 2] = ROOK * side;
+        } else if (isCastle) {
+            const { king, rook } = castledTo(from, to > from);
+            cells[king] = piece;
+            cells[rook] = captured;
         }
-        position.castling &= KEEPS[from] & KEEPS[to];
-        position.quiet = isPawn || captured ? 0 : quiet + 1;
+        position.castling &= keeps[from] & keeps[to];
+        position.quiet = isPawn || (captured && !isCastle) ? 0 : quiet + 1;
         position.side = -side;
         return { move, piece, captured, castling, ep, quiet };
     }
@@ -248,13 +289,15 @@ globalThis.ChessRules = (() => {
         const side = -position.side;
         const from = fromOf(move);
         const to = toOf(move);
+        if (captured === ROOK * side) {
+            const { king, rook } = castledTo(from, to > from);
+            cells[king] = 0;
+            cells[rook] = 0;
+        }
         cells[from] = piece;
         cells[to] = captured;
         if (piece === PAWN * side && to === ep) {
             cells[to + SIZE * side] = -PAWN * side;
-        } else if (piece === KING * side && Math.abs(to - from) === 2) {
-            cells[to > from ? to + 1 : to - 2] = ROOK * side;
-            cells[(from + to) / 2] = 0;
         }
         position.side = side;
         position.castling = castling;
@@ -293,38 +336,77 @@ globalThis.ChessRules = (() => {
     // ----- Rules -----
 
     const sideOf = (state, seat) => (seat === state.starter ? WHITE : BLACK);
-    const positionOf = ({ history, quiet }) => readKey(history.at(-1), quiet);
+    const positionOf = ({ history, quiet, homes }) => readKey(history.at(-1), quiet, homes);
 
     // board       the 64 squares as letters, with '.' for empty
     // castling    the bits in CASTLES that are left
     // ep          the square a pawn can be captured on in passing, or -1
     // quiet       moves since a pawn moved or something was captured
     // history     the keys of the positions since then, with the present one last
-    // last        the last move, as { from, to }
+    // last        the last move, as { from, to }, with castled as { from, to } for the
+    //             rook if it moved too
+    // homes       only in Chess 960, the columns where the king and its rooks start:
+    //             [king, left rook, right rook]
     // draw        '', 'offered', 'declined' or 'agreed'
-    function start(starter) {
+    function start(starter, options) {
+        const is960 = options?.variant === '960';
+        const row = is960 ? mixBackRow() : BACK_ROW;
+        const board = `${row}${'p'.repeat(SIZE)}${'.'.repeat(SIZE * 4)}${
+            'P'.repeat(SIZE)}${row.toUpperCase()}`;
         return {
-            board: START,
+            board,
+            ...(is960 && { homes: [row.indexOf('k'), row.indexOf('r'), row.lastIndexOf('r')] }),
             starter,
             turn: starter,
             castling: ALL_CASTLES,
             ep: NO_SQUARE,
             quiet: 0,
-            history: [`${START} ${WHITE} ${ALL_CASTLES} ${NO_SQUARE}`],
+            history: [`${board} ${WHITE} ${ALL_CASTLES} ${NO_SQUARE}`],
             last: null,
             draw: '',
         };
     }
 
-    // The allowed moves of whoever is next, in the form play takes.
-    function legalMoves(state) {
-        return findLegalMoves(positionOf(state)).map((move) => {
-            const kind = promotionOf(move);
-            const promotion = Object.keys(PROMOTIONS).find((name) => PROMOTIONS[name] === kind);
-            return {
-                from: fromOf(move), to: toOf(move), ...(promotion && { promotion }), packed: move,
-            };
+    const randomBelow = (limit) => crypto.getRandomValues(new Uint32Array(1))[0] % limit;
+
+    // One of the 960 ways to set out the back row: bishops on both colors, and the
+    // king between the rooks.
+    function mixBackRow() {
+        const row = Array(SIZE).fill('');
+        const put = (piece, cols) => {
+            row[cols[randomBelow(cols.length)]] = piece;
+        };
+        const free = () => squaresFrom(0, SIZE - 1).filter((col) => !row[col]);
+        put('b', [0, 2, 4, 6]);
+        put('b', [1, 3, 5, 7]);
+        put('q', free());
+        put('n', free());
+        put('n', free());
+        free().forEach((col, i) => {
+            row[col] = 'rkr'[i];
         });
+        return row.join('');
+    }
+
+    // A packed move of whoever is next, in the form play takes.
+    function unpack(state, position, move) {
+        const from = fromOf(move);
+        const to = toOf(move);
+        const isCastle = position.cells[to] === ROOK * position.side;
+        const kind = promotionOf(move);
+        const promotion = Object.keys(PROMOTIONS).find((name) => PROMOTIONS[name] === kind);
+        return {
+            from,
+            to: isCastle && !state.homes ? castledTo(from, to > from).king : to,
+            ...(promotion && { promotion }),
+        };
+    }
+
+    // The allowed moves of whoever is next, with packed added.
+    function legalMoves(state) {
+        const position = positionOf(state);
+        return findLegalMoves(position)
+            .map((move) => ({ ...unpack(state, position, move), packed: move }));
     }
 
     const isCheck = (state) => isInCheck(positionOf(state), sideOf(state, state.turn));
@@ -366,7 +448,9 @@ globalThis.ChessRules = (() => {
             return null;
         }
         const position = positionOf(state);
-        makeMove(position, legal.packed);
+        const isCastle = makeMove(position, legal.packed).captured === ROOK * -position.side;
+        const rookFrom = toOf(legal.packed);
+        const castled = castledTo(from, rookFrom > from);
         // It only counts as a different position if a pawn can really be captured.
         const { ep } = position;
         if (ep !== NO_SQUARE && !findLegalMoves(position).some((reply) => toOf(reply) === ep
@@ -382,7 +466,9 @@ globalThis.ChessRules = (() => {
             ep: position.ep,
             quiet: position.quiet,
             history: position.quiet ? [...state.history, key] : [key],
-            last: { from, to },
+            last: !isCastle ? { from, to } : {
+                from, to: castled.king, castled: { from: rookFrom, to: castled.rook },
+            },
             draw: offerDraw ? 'offered' : state.draw === 'offered' ? 'declined' : '',
         };
     }
@@ -397,7 +483,7 @@ globalThis.ChessRules = (() => {
         // For the computer player, which needs to look at many positions quickly.
         positions: {
             positionOf, readKey, keyOf, findMoves, findLegalMoves, makeMove, undoMove,
-            isInCheck, isTooFewPieces, fromOf, toOf, promotionOf,
+            isInCheck, isTooFewPieces, unpack, fromOf, toOf, promotionOf,
         },
     };
 })();

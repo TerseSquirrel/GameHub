@@ -288,8 +288,11 @@
             && (last === null || isSeat(cells[last]));
     }
 
+    const hear = () => Sound.place();
+
     const versus = Versus.createGame({
         name: 'four-in-a-row',
+        hear,
         rules: Rules,
         draw,
         chooseMove,

@@ -451,8 +451,37 @@
 
     // ----- Starting -----
 
+    function hear({ view: before }, { view, viewer, mode }) {
+        if (view.round !== before.round) {
+            Sound.card(5);
+            return;
+        }
+        if (view.end) {
+            if (!before.end) {
+                Sound.card();
+                const isMine = mode === 'local' || view.end.winner === viewer;
+                (isMine ? Sound.good : Sound.lost)();
+            }
+            return;
+        }
+        const last = view.did[before.turn];
+        if (last?.passed) {
+            Sound.pass();
+            return;
+        }
+        Sound.card();
+        // Someone is about to go out, or has changed the suit.
+        const isNearlyOut = view.sizes.some((size, seat) => size === 1 && before.sizes[seat] !== 1);
+        if (isNearlyOut || (last?.card !== null && last?.card !== undefined && Rules.isEight(last.card))) {
+            Sound.alert();
+        }
+    }
+
     const party = Party.createGame({
         name: 'crazy-eights',
+        hear,
+        // Looking at the end of a round isn't a turn.
+        isTurn: ({ view, canPlay }) => canPlay && !view.end,
         rules: Rules,
         draw,
         describe,

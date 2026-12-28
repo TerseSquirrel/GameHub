@@ -6,7 +6,7 @@
     const SLIDE_MS = 180;
     // How far a press moves before it counts as dragging the piece.
     const DRAG_PX = 8;
-    const COMPUTER_SCRIPT = 'chess-computer.js?v=1';
+    const COMPUTER_SCRIPT = 'chess-computer.js?v=2';
 
     const NAMES = {
         p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king',
@@ -36,6 +36,7 @@
 
     const squaresEl = document.getElementById('squares');
     const offerEl = document.getElementById('offer-draw');
+    const helpEl = document.getElementById('help');
     const stillness = matchMedia('(prefers-reduced-motion: reduce)');
 
     let info = null;
@@ -154,7 +155,7 @@
                 name,
                 letter === '.' ? 'empty' : `${isWhite(letter) ? 'white' : 'black'} ${NAMES[letter.toLowerCase()]}`,
                 square === selected && 'picked up',
-                isTarget && 'can move here',
+                isTarget && (isOwn ? 'can castle with this' : 'can move here'),
                 isKing && inCheck && 'in check',
                 isLast && 'last move',
             ].filter(Boolean).join(', '));
@@ -163,6 +164,11 @@
             slideLastMove();
         }
         drawOffer(result);
+        const help = view.homes ? 'To castle, tap your king and then your rook.'
+            : 'Tap a piece, then a marked square. Trap the king.';
+        if (helpEl.textContent !== help) {
+            helpEl.textContent = help;
+        }
     }
 
     const isWhiteNext = (view) => view.turn === view.starter;
@@ -187,17 +193,15 @@
     }
 
     function slideLastMove() {
-        const { last, board } = info.view;
+        const { last } = info.view;
         const wasDropped = last && dropped?.from === last.from && dropped.to === last.to;
         dropped = null;
         if (!last || wasDropped) {
             return;
         }
-        const { from, to } = last;
-        slide(from, to);
-        // The rook comes along when castling.
-        if (board[to].toLowerCase() === 'k' && Math.abs(to - from) === 2) {
-            slide(to > from ? to + 1 : to - 2, (from + to) / 2);
+        slide(last.from, last.to);
+        if (last.castled) {
+            slide(last.castled.from, last.castled.to);
         }
     }
 
@@ -377,10 +381,14 @@
 
     function isValidState(state) {
         const {
-            board, starter, turn, castling, ep, quiet, history, last, draw: offer,
+            board, starter, turn, castling, ep, quiet, history, last, draw: offer, homes = [4, 0, 7],
         } = state;
+        const [king, left, right] = homes;
         const key = `${board} ${turn === starter ? 1 : -1} ${castling} ${ep}`;
-        const homes = [[1, 'K', 60, 'R', 63], [2, 'K', 60, 'R', 56], [4, 'k', 4, 'r', 7], [8, 'k', 4, 'r', 0]];
+        const castles = [
+            [1, 'K', 'R', 56, right], [2, 'K', 'R', 56, left],
+            [4, 'k', 'r', 0, right], [8, 'k', 'r', 0, left],
+        ];
         const pawn = turn === starter ? { row: 2, behind: 8, letter: 'p' }
             : { row: 5, behind: -8, letter: 'P' };
         return isSeat(starter) && isSeat(turn)
@@ -388,12 +396,29 @@
             && history.length <= quiet + 1 && history.at(-1) === key
             && history.every((item) => /^(?!.{0,7}p)(?!.{56,63}p)[.pnbrqk]{64} -?1 (\d|1[0-5]) (-1|\d\d?)$/i.test(item))
             && board.split('K').length === 2 && board.split('k').length === 2
-            && homes.every(([bit, king, kingAt, rook, rookAt]) => !(castling & bit)
-                || (board[kingAt] === king && board[rookAt] === rook))
+            && homes.length === 3 && homes.every(Number.isInteger)
+            && left >= 0 && left < king && king < right && right < SIZE
+            && castles.every(([bit, kingLetter, rookLetter, row, rook]) => !(castling & bit)
+                || (board[row + king] === kingLetter && board[row + rook] === rookLetter))
             && (ep === -1 || (isSquare(ep) && Math.floor(ep / SIZE) === pawn.row
                 && board[ep] === '.' && board[ep + pawn.behind] === pawn.letter))
-            && (last === null || (isSquare(last.from) && isSquare(last.to)))
+            && (last === null || (isSquare(last.from) && isSquare(last.to)
+                && (!last.castled || (isSquare(last.castled.from) && isSquare(last.castled.to)))))
             && ['', 'offered', 'declined', 'agreed'].includes(offer);
+    }
+
+    function hear(before, { view, result, viewer, mode }) {
+        const countOf = ({ board }) => board.replaceAll('.', '').length;
+        const isOffered = view.draw === 'offered';
+        if (countOf(view) < countOf(before.view)) {
+            const isMine = mode !== 'local' && before.view.turn !== viewer;
+            (isMine ? Sound.lost : Sound.capture)();
+        } else if (view.board !== before.view.board) {
+            Sound.place(view.last?.castled ? 2 : 1);
+        }
+        if (!result && (Rules.isCheck(view) || isOffered)) {
+            Sound.alert();
+        }
     }
 
     const versus = Versus.createGame({
@@ -404,6 +429,7 @@
         isValidState,
         sideName,
         note,
+        hear,
         isLong: ({ view }) => Boolean(view.last),
     });
 })();

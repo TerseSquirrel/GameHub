@@ -41,6 +41,9 @@ const Online = (() => {
     //   connected  whether moves can be sent
     //   game       null until both players have joined, then the last state from
     //              the room: { seat, here, round, wins, draws, rematch, view, result }
+    //   canChoose  whether getOptions() will be used for the next game
+    //
+    // getOptions() is how the game is set up. Whoever makes the room decides.
     //
     // A multiplayer game gives party, as { min, max } players. People then have
     // names, and the host starts each round with getOptions(). game is null until
@@ -119,7 +122,16 @@ const Online = (() => {
                 find('.lobby-status').textContent = describeWait();
                 drawPlayers();
             }
-            onChange({ connected, game: playing ? latest : null });
+            tell(playing);
+        }
+
+        function tell(playing) {
+            const isHost = Boolean(latest) && latest.host === latest.seat && !latest.isPlaying;
+            onChange({
+                connected,
+                game: playing ? latest : null,
+                canChoose: party ? isHost : !room,
+            });
         }
 
         function describeWait() {
@@ -290,7 +302,7 @@ const Online = (() => {
             });
             on('open', () => {
                 send({
-                    type: 'join', game, key: room.key, name: nameEl.value.trim(),
+                    type: 'join', game, key: room.key, name: nameEl.value.trim(), options: getOptions(),
                 });
                 ping();
             });
@@ -342,7 +354,7 @@ const Online = (() => {
                 update();
             } else if (data.type === 'tick' && latest) {
                 latest = { ...latest, view: data.view };
-                onChange({ connected, game: latest });
+                tell(true);
             }
         }
 

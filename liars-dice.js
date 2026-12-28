@@ -383,8 +383,24 @@
 
     // ----- Starting -----
 
+    function hear({ view: before }, { view, viewer, mode }) {
+        if (view.round !== before.round) {
+            Sound.dice();
+        } else if (view.reveal && !before.reveal) {
+            // Someone called.
+            Sound.alert();
+            const isMine = mode !== 'local' && view.reveal.loser === viewer;
+            (isMine ? Sound.lost : Sound.capture)();
+        } else if (view.bids.length > before.bids.length) {
+            Sound.chips(2);
+        }
+    }
+
     const party = Party.createGame({
         name: 'liars-dice',
+        hear,
+        // Looking at the dice after a call isn't a turn.
+        isTurn: ({ view, canPlay }) => canPlay && !view.reveal,
         rules: Rules,
         draw,
         describe,

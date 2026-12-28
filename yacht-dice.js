@@ -306,8 +306,20 @@
             && (last === null || (isSeat(last.seat, count) && isSeat(last.box, BOXES.length)));
     }
 
+    function hear({ view: before }, { view }) {
+        if (view.dice && view.rolls !== before.rolls) {
+            Sound.dice();
+        } else if (view.last && view.last !== before.last) {
+            const { box, score: points } = view.last;
+            // The boxes that take some luck.
+            const isSpecial = box > UPPER && points > 0;
+            (isSpecial ? Sound.good : points ? Sound.place : Sound.bad)();
+        }
+    }
+
     const party = Party.createGame({
         name: 'yacht-dice',
+        hear,
         // One can play alone here, but a room waits for a second player.
         rules: {
             ...Rules,

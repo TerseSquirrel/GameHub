@@ -9,6 +9,8 @@
     // easy to go diagonally.
     const TOUCH_RADIUS = 0.42;
     const LOW_SECONDS = 15;
+    // The last few are counted down aloud.
+    const TICK_SECONDS = 10;
     const NOTE_MS = 1500;
     // A word the room hasn't confirmed after this long is sent again.
     const RESEND_MS = 3000;
@@ -291,6 +293,8 @@
         const word = Rules.wordOf(info.view.grid, tried);
         const shown = word.toUpperCase();
         path = [];
+        const isNew = word.length >= Rules.SHORTEST && !ownWords().includes(word) && Dictionary.has(word);
+        (isNew ? Sound.good : Sound.bad)();
         if (word.length < Rules.SHORTEST) {
             showNote('Too short', 'bad');
         } else if (ownWords().includes(word)) {
@@ -454,8 +458,26 @@
     const isWord = (word) => typeof word === 'string' && /^[a-z]{3,17}$/.test(word);
     const isSeconds = (value, most) => Number.isInteger(value) && value >= 0 && value <= most;
 
+    // Words are heard when they are entered, in submit().
+    function hear({ view: before }, { view }) {
+        if (view.wait !== before.wait) {
+            (view.wait ? Sound.tick : Sound.go)();
+        } else if (view.left !== before.left) {
+            if (view.left === 0) {
+                Sound.timeUp();
+            } else if (view.left === LOW_SECONDS) {
+                Sound.alert();
+            } else if (view.left <= TICK_SECONDS) {
+                Sound.tick();
+            }
+        }
+    }
+
     const party = Party.createGame({
         name: 'word-grid',
+        hear,
+        // Everyone plays at once.
+        isTurn: () => false,
         rules: {
             ...Rules,
             // Playing alone is only for this device.

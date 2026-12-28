@@ -26,7 +26,9 @@ import '../../yacht-dice-rules.js';
 // Players are numbered by seat, from 0. States are plain JSON and are never
 // changed in place. Each two player game has:
 //
-//   start(starter)            the state of a new round
+//   start(starter, options)   the state of a new round. options come from the page
+//                             of whoever made the room, so check them, and may be
+//                             missing. { variant } is the value of its #variant.
 //   play(state, seat, move)   the next state, or null if the move isn't allowed.
 //                             move can be anything a cheat might send. Dice and
 //                             other chance belong here, so the room rolls them.
@@ -44,8 +46,8 @@ import '../../yacht-dice-rules.js';
 //
 //   seats                     { min, max } players
 //   start(starter, count, options)
-//                             count is how many are playing. options come from the
-//                             host's page, so check them, and may be missing.
+//                             count is how many are playing. options are the same,
+//                             but come from the host.
 //   result(state)             null, or { winners, reason }. winners is a list of
 //                             seats, which can be empty.
 //   drop(state, seat)         the state after a player has left for good. The game

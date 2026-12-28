@@ -133,3 +133,15 @@
     text-decoration: underline;
     cursor: pointer;
 }
+
+/* The select for other ways to play, in the hint under the board. */
+.variant {
+    height: 32px;
+    padding: 0 4px;
+    border: 2px solid #b0c4de;
+    border-radius: 5px;
+    background-color: #fff;
+    color: #2f4f4f;
+    font: inherit;
+    font-weight: 600;
+}

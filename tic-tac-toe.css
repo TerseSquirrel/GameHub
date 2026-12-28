@@ -59,3 +59,13 @@
         animation: none;
     }
 }
+
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 640px) {
+    .game h1.long-title {
+        font-size: 1.3rem;
+    }
+
+    .game .hint {
+        font-size: 0.85rem;
+    }
+}

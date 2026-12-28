@@ -360,8 +360,23 @@
             && (last === null || (last.length > 1 && last.every(isSquare)));
     }
 
+    function hear(before, { view, viewer, mode }) {
+        const countOf = ({ cells }) => cells.filter(Boolean).length;
+        const kingsOf = ({ cells }) => cells.filter(Rules.isKing).length;
+        if (countOf(view) < countOf(before.view)) {
+            const isMine = mode !== 'local' && before.view.turn !== viewer;
+            (isMine ? Sound.lost : Sound.capture)();
+        } else {
+            Sound.place();
+        }
+        if (kingsOf(view) > kingsOf(before.view)) {
+            Sound.good();
+        }
+    }
+
     const versus = Versus.createGame({
         name: 'checkers',
+        hear,
         rules: Rules,
         draw,
         chooseMove,

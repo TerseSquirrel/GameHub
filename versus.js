@@ -1,10 +1,11 @@
 // What the two player games share: choosing an opponent, taking turns, keeping
 // score, saving, and the text and buttons around the board.
 //
-// The page needs #mode (a select), #new-game, #leave, #turn, #lobby, #name0,
+// The page needs sound.js, and #mode (a select), #new-game, #leave, #turn, #lobby, #name0,
 // #wins0, #name1 and #wins1. #draws and #resign are optional. The options in
 // #mode decide which ways of playing are offered: 'local' for two people on this
-// device, 'online', and anything else is a level for the computer.
+// device, 'online', and anything else is a level for the computer. #variant, a
+// select with other ways to set the game up, is optional too.
 const Versus = (() => {
     'use strict';
 
@@ -25,6 +26,7 @@ const Versus = (() => {
     //                  such as 'X' or 'White', shown with whose turn it is
     // and optionally:
     //   note(info)     more text to show beside whose turn it is
+    //   hear, isTurn   for the sounds, described in sound.js
     //   isLong         asks before giving up a game that isn't over. It can be a
     //                  function of info, such as to only ask after the first move.
     //
@@ -47,8 +49,12 @@ const Versus = (() => {
         const newGameEl = byId('new-game');
         const leaveEl = byId('leave');
         const resignEl = byId('resign');
+        const variantEl = byId('variant');
         const modes = [...modeEl.options].map((option) => option.value);
+        const playSounds = Sound.watch(game);
+        const getOptions = () => ({ variant });
 
+        let variant = variantEl?.value;
         let mode = modes[0];
         // The game on this device. An online one belongs to its room.
         let local = newLocal();
@@ -65,7 +71,9 @@ const Versus = (() => {
         // ----- Playing on this device -----
 
         function newLocal() {
-            return { state: rules.start(0), starter: 0, wins: [0, 0], draws: 0 };
+            return {
+                state: rules.start(0, getOptions()), starter: 0, wins: [0, 0], draws: 0,
+            };
         }
 
         function playLocal(seat, move) {
@@ -85,7 +93,7 @@ const Versus = (() => {
 
         function refresh() {
             version++;
-            GameHub.save(game.name, { mode, local });
+            GameHub.save(game.name, { mode, variant, local });
             draw();
             startComputer();
         }
@@ -110,6 +118,7 @@ const Versus = (() => {
         const session = Online.createSession({
             game: game.name,
             lobbyEl: byId('lobby'),
+            getOptions,
             onChange(state) {
                 online = state;
                 if (mode === 'online') {
@@ -182,6 +191,9 @@ const Versus = (() => {
             }
             byId('turn').textContent = mode === 'online' ? describeOnline(info) : describe(info);
             drawButtons(info.result);
+            if (mode !== 'online' || online.connected || info.isWaiting) {
+                playSounds(info);
+            }
         }
 
         function describe(info) {
@@ -229,6 +241,10 @@ const Versus = (() => {
                 resignEl.disabled = !online.connected;
             }
             modeEl.value = mode;
+            if (variantEl) {
+                variantEl.hidden = isOnline && !online.canChoose;
+                variantEl.value = variant;
+            }
         }
 
         // ----- Input -----
@@ -273,7 +289,7 @@ const Versus = (() => {
         // Take turns at starting.
         function nextRound() {
             const starter = 1 - local.starter;
-            local = { ...local, starter, state: rules.start(starter) };
+            local = { ...local, starter, state: rules.start(starter, getOptions()) };
             refresh();
         }
 
@@ -293,6 +309,23 @@ const Versus = (() => {
             }
             modeEl.value = mode;
             confirm('Change opponent?', 'Change', change);
+        });
+        variantEl?.addEventListener('change', () => {
+            const next = variantEl.value;
+            const change = () => {
+                variant = next;
+                if (mode !== 'online') {
+                    local = newLocal();
+                }
+                refresh();
+            };
+            variantEl.value = variant;
+            // Online it is for the next room, so nothing is lost.
+            if (mode === 'online') {
+                change();
+            } else {
+                confirm('Change the game?', 'Change', change);
+            }
         });
         newGameEl.addEventListener('click', () => {
             if (mode === 'online') {
@@ -330,9 +363,10 @@ const Versus = (() => {
         // things it sets up after calling createGame.
         queueMicrotask(() => {
             const saved = GameHub.load(game.name);
-            if (isValid(saved.local)) {
-                local = saved.local;
+            if ([...(variantEl?.options ?? [])].some(({ value }) => value === saved.variant)) {
+                ({ variant } = saved);
             }
+            local = isValid(saved.local) ? saved.local : newLocal();
             // An invitation goes straight to its game.
             setMode(Online.linkedCode() ? 'online'
                 : modes.includes(saved.mode) ? saved.mode : modes[0]);

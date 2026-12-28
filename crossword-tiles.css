@@ -574,3 +574,12 @@
         transition: none;
     }
 }
+
+/* Titles beside the back link leave room for the speaker. */
+@media (orientation: portrait) and (max-width: 480px) {
+    .game h1,
+    .game h1.long-title {
+        margin-right: 36px;
+        font-size: min(1.4rem, (100vw - 156px) / 9.9);
+    }
+}

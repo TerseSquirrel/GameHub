@@ -27,8 +27,9 @@
         const ends = Rules.endsOf(state);
         return hand.flatMap((tile) => {
             const sides = Rules.sidesFor(state, tile);
-            // Either end does if they show the same number.
-            const isSame = sides.length === 2 && ends[0] === ends[1];
+            // Either end does if they show the same number, unless they lead to
+            // different things.
+            const isSame = !state.isCross && sides.length === 2 && ends[0] === ends[1];
             return (isSame ? [shortSide(state)] : sides).map((side) => ({ tile, side }));
         });
     }
@@ -60,11 +61,7 @@
     // Deals the tiles this player can't see at random, but keeps to what the
     // others have shown they don't have, where it can.
     function guessWorld(view, seat) {
-        const seen = new Set([
-            ...view.hands[seat],
-            ...view.line.map(([a, b]) => TILES.findIndex(
-                ([low, high]) => low === Math.min(a, b) && high === Math.max(a, b))),
-        ]);
+        const seen = new Set([...view.hands[seat], ...laidTiles(view)]);
         const hidden = TILES.map((_, tile) => tile).filter((tile) => !seen.has(tile))
             .map((tile) => ({ tile, order: Math.random() }))
             .sort((a, b) => a.order - b.order)
@@ -81,10 +78,24 @@
             }
             return hand;
         });
+        const { line, spinner } = view;
         return {
-            hands, pile: hidden, ends: Rules.endsOf(view), count: view.count, out: view.out,
+            hands,
+            pile: hidden,
+            ends: Rules.endsOf(view),
+            count: view.count,
+            out: view.out,
+            isCross: view.isCross,
+            // The number on the double that can be played on in four ways, and which
+            // of its sides along the line still need a tile before it can.
+            double: Number.isInteger(spinner) ? line[spinner][0] : null,
+            bare: Number.isInteger(spinner) ? [spinner === 0, spinner === line.length - 1] : [],
         };
     }
+
+    // The tiles on the table.
+    const laidTiles = ({ line, arms = [] }) => [...line, ...arms.flat()].map(([a, b]) => TILES.findIndex(
+        ([low, high]) => low === Math.min(a, b) && high === Math.max(a, b)));
 
     const weigh = (tile) => TILES[tile][0] + TILES[tile][1];
 
@@ -93,17 +104,29 @@
         const hands = world.hands.map((hand) => [...hand]);
         const pile = [...world.pile];
         let ends = world.ends && [...world.ends];
+        let { double } = world;
+        const bare = [...world.bare];
         const lay = (player, tile, side) => {
             hands[player].splice(hands[player].indexOf(tile), 1);
             const [low, high] = TILES[tile];
-            if (!ends) {
+            const isFirst = !ends;
+            if (isFirst) {
                 ends = [low, high];
             } else {
                 ends[side] = low === ends[side] ? high : low;
             }
+            if (world.isCross && double === null && low === high) {
+                double = low;
+                bare[side] = true;
+                bare[1 - side] = isFirst;
+            } else if (bare[side]) {
+                bare[side] = false;
+                if (!bare[1 - side]) {
+                    ends.push(double, double);
+                }
+            }
         };
-        const fits = (tile) => TILES[tile][0] === ends[0] || TILES[tile][1] === ends[0]
-            || TILES[tile][0] === ends[1] || TILES[tile][1] === ends[1];
+        const fits = (tile) => ends.includes(TILES[tile][0]) || ends.includes(TILES[tile][1]);
         lay(seat, first.tile, first.side);
         let player = seat;
         let passes = 0;
@@ -127,7 +150,7 @@
             const tile = Math.random() < GREED
                 ? open.reduce((best, other) => (weigh(other) > weigh(best) ? other : best))
                 : pickOne(open);
-            const sides = [0, 1].filter((side) => TILES[tile].includes(ends[side]));
+            const sides = ends.flatMap((end, side) => (TILES[tile].includes(end) ? [side] : []));
             lay(player, tile, pickOne(sides));
         }
         const counts = hands.map(Rules.pipsOf);
@@ -164,45 +187,62 @@
 
     // ----- Laying out the line -----
 
-    // Finds a place for every tile, one unit to each number. The first tile is in
-    // the middle. The line runs both ways from it and turns back when it is wider
-    // than the given width: down on the right, and up on the left. Doubles lie
-    // across it. Returns the middle, size and turn of each tile, then of a tile
-    // that could go at each end.
-    function layOut(line, first, width, ghosts) {
-        const [a, b] = line[first] ?? [0, 1];
+    // Finds a place for every tile, one unit to each number. The middle tile is the
+    // first one, or the double with arms across it. The line runs both ways from it
+    // and turns back when it is wider than the given width: down on the right, and
+    // up on the left. Doubles lie across it. Returns the middle, size and turn of
+    // each tile, with the arms last, then of a tile that could go at each end.
+    function layOut({ line, arms }, middle, width, ghosts) {
+        const isDouble = ([a, b]) => a === b;
+        const [a, b] = line[middle] ?? [0, 1];
         const half = a === b ? 0.5 : 1;
+        const isCross = ghosts.length > 2;
         const places = [];
-        places[first] = { x: 0, y: 0, turn: a === b ? 90 : 0 };
-        const right = createArm(1, half, a === b, width);
-        const left = createArm(-1, half, a === b, width);
-        for (let i = first + 1; i < line.length; i++) {
-            places[i] = right(line[i][0] === line[i][1]);
+        places[middle] = { x: 0, y: 0, turn: a === b ? 90 : 0 };
+        // With arms, each of the four keeps to its own quarter of the table.
+        const limits = { most: width / 2, least: isCross ? ARM_ROOM : -width / 2 };
+        const right = createArm(1, { x: half, wasDouble: a === b, ...limits });
+        const left = createArm(-1, { x: half, wasDouble: a === b, ...limits });
+        for (let i = middle + 1; i < line.length; i++) {
+            places[i] = right(isDouble(line[i]));
         }
-        for (let i = first - 1; i >= 0; i--) {
-            places[i] = left(line[i][0] === line[i][1]);
+        for (let i = middle - 1; i >= 0; i--) {
+            places[i] = left(isDouble(line[i]));
         }
-        return { places, ends: [left(ghosts[0]), right(ghosts[1])] };
+        const ends = [left(ghosts[0]), right(ghosts[1])];
+        if (isCross) {
+            // One goes up and then right, and the other down and then left.
+            [-1, 1].forEach((way, i) => {
+                const next = createArm(way, {
+                    x: 0, y: 1, isDown: true, most: 0.5, least: -width / 2,
+                });
+                places.push(...arms[i].map((tile) => next(isDouble(tile))));
+                ends.push(next(ghosts[i + 2]));
+            });
+        }
+        return { places, ends };
     }
 
+    // How far tiles beside the arms stay from the middle.
+    const ARM_ROOM = 1.6;
+
     // Returns a function that gives the place for the next tile, going away from
-    // the middle. way is 1 to start to the right and then go down, or -1 for the
-    // opposite.
-    function createArm(way, half, startsDouble, width) {
+    // the middle. way is 1 to go down the table, or -1 for the opposite. x and y are
+    // the middle of the edge that the next tile goes against, and least and most are
+    // how far it can go across.
+    function createArm(way, {
+        x, y = 0, isDown = false, wasDouble = false, least, most,
+    }) {
         // This is worked out as if going right and down, then turned round.
         let heading = 1;
-        // The middle of the edge that the next tile goes against.
-        let x = half;
-        let y = 0;
-        let isDown = false;
         let depth = 0;
-        let wasDouble = startsDouble;
 
         const at = (px, py, turn) => ({ x: px * way, y: py * way, turn: turn + (way < 0 ? 180 : 0) });
 
         return (isDouble) => {
             const size = isDouble ? 1 : 2;
-            if (!isDown && heading * x + size > width / 2) {
+            const room = heading > 0 ? most - x : x - least;
+            if (!isDown && size > room) {
                 // Go down from under the last number.
                 isDown = true;
                 depth = 0;
@@ -253,18 +293,20 @@
     let lastWidth = 0;
 
     // Tries different widths for the one that shows the tiles largest.
-    function fitLine(line, first, ghosts) {
+    function fitLine(view, middle, ghosts) {
         const areaWidth = tableEl.clientWidth - 2 * EDGE;
         const areaHeight = tableEl.clientHeight - 2 * EDGE;
         const measure = (width) => {
-            const layout = layOut(line, first, width, ghosts);
+            const layout = layOut(view, middle, width, ghosts);
             const bounds = boundsOf([...layout.places, ...layout.ends]);
             const unit = Math.min(LARGEST, areaWidth / bounds.width, areaHeight / bounds.height);
             return { width, unit, bounds, ...layout };
         };
-        let best = measure(lastWidth || 8);
+        // Four ways out need more room before they can turn back.
+        const narrowest = ghosts.length > 2 ? 12 : 6;
+        let best = measure(Math.max(lastWidth || 8, narrowest));
         const target = best.unit * WORTH_CHANGING;
-        for (let width = 6; width <= WIDEST; width++) {
+        for (let width = narrowest; width <= WIDEST; width++) {
             const other = measure(width);
             if (other.unit > Math.max(best.unit, target)) {
                 best = other;
@@ -312,10 +354,15 @@
     // ----- Drawing -----
 
     function drawLine() {
-        const { line, first, roundEnd, did, latest } = info.view;
+        const {
+            line, first, roundEnd, did, latest, spinner, arms = [],
+        } = info.view;
+        const armsText = arms.flatMap((arm) => (arm.length
+            ? [`. Across the ${line[spinner].join('-')}: ${arm.map((tile) => tile.join('-')).join(', ')}`]
+            : [])).join('');
         lineEl.setAttribute('aria-label', line.length
             ? `The line, from ${line[0][0]} to ${line[line.length - 1][1]}: ${
-                line.map((tile) => tile.join('-')).join(', ')}` : 'No tiles yet');
+                line.map((tile) => tile.join('-')).join(', ')}${armsText}` : 'No tiles yet');
         endsEl.replaceChildren();
         if (!line.length) {
             lineEl.innerHTML = '';
@@ -323,7 +370,9 @@
             return;
         }
         const isDouble = picked !== null && TILES[picked][0] === TILES[picked][1];
-        const fit = fitLine(line, first, [isDouble, isDouble]);
+        const ends = Rules.endsOf(info.view);
+        const middle = ends.length > 2 ? spinner : first;
+        const fit = fitLine(info.view, middle, ends.map(() => isDouble));
         const { unit, bounds } = fit;
         const { clientWidth, clientHeight } = tableEl;
         const left = (clientWidth - bounds.width * unit) / 2 - bounds.left * unit;
@@ -331,20 +380,30 @@
         const show = (tile, { x, y, turn }, className) => `<g class="${className}" transform="translate(${
             left + x * unit} ${top + y * unit}) rotate(${turn}) scale(${unit / 10})">${drawFace(tile)}</g>`;
         const side = latest === null ? undefined : did[latest]?.side;
-        const newest = side === undefined ? -1 : side === 0 ? 0 : line.length - 1;
-        const key = JSON.stringify(line);
+        // The tiles in the order they are laid out, each with the side it is on.
+        const all = [
+            ...line.map((tile, i) => ({ tile, side: i === 0 ? 0 : i === line.length - 1 ? 1 : null })),
+            ...arms.flatMap((arm, i) => arm.map((tile, j) => (
+                { tile, side: j === arm.length - 1 ? i + 2 : null }))),
+        ];
+        const newest = side === undefined ? -1
+            : line.length === 1 ? 0 : all.findIndex((item) => item.side === side);
+        const key = JSON.stringify([line, arms]);
         const isFresh = key !== lastLine;
         lastLine = key;
-        const tiles = line.map((tile, i) => {
+        const tiles = all.map(({ tile }, i) => {
             const isNewest = i === newest && !roundEnd;
             // The left arm is laid out from the middle, so its tiles face the other way.
-            const faces = i < first ? [tile[1], tile[0]] : tile;
+            const faces = i < middle ? [tile[1], tile[0]] : tile;
             return show(faces, fit.places[i],
                 [isNewest && 'latest', isNewest && isFresh && 'fresh'].filter(Boolean).join(' '));
         });
         const ghosts = picked === null ? [] : fit.ends.map((place, end) => {
+            if (!TILES[picked].includes(ends[end])) {
+                return '';
+            }
             addEnd(end, { x: left + place.x * unit, y: top + place.y * unit, turn: place.turn }, unit);
-            const number = Rules.endsOf(info.view)[end];
+            const number = ends[end];
             const [low, high] = TILES[picked];
             return show(low === number ? [low, high] : [high, low], place, 'ghost');
         });
@@ -369,7 +428,8 @@
         button.style.width = `${width}px`;
         button.style.height = `${height}px`;
         button.setAttribute('aria-label', `Play ${nameTile(picked)} on the ${
-            Rules.endsOf(info.view)[side]}`);
+            Rules.endsOf(info.view)[side]} ${
+            ['at the start', 'at the end', 'above the double', 'below the double'][side]}`);
         button.addEventListener('click', () => playTile(picked, side));
         endsEl.append(button);
     }
@@ -485,7 +545,7 @@
 
     function draw(next) {
         const isSame = info?.view.turn === next.view.turn && info.view.round === next.view.round
-            && info.view.line.length === next.view.line.length;
+            && laidTiles(info.view).length === laidTiles(next.view).length;
         info = next;
         if (!isSame || !canPlayNow() || !myHand().includes(picked)) {
             picked = null;
@@ -535,7 +595,7 @@
             return 'Nothing fits, so draw a tile.';
         }
         if (canPlay && picked !== null) {
-            return 'Tap an end of the line.';
+            return 'Tap where to play it.';
         }
         const done = view.latest === null ? '' : describeDid(view.did[view.latest]);
         return done ? `${names[view.latest]} ${done}.`
@@ -553,7 +613,7 @@
         const move = canPlayNow() ? movesFor(info.view, [tile]) : [];
         if (move.length === 1) {
             playTile(tile, move[0].side);
-        } else if (move.length === 2) {
+        } else if (move.length > 1) {
             picked = picked === tile ? null : tile;
             party.redraw();
         }
@@ -565,7 +625,9 @@
             + 'If nothing fits, draw until something does. If the pile is empty, you pass.\n'
             + 'Play all your tiles to win the round, and score the pips the others have left. '
             + 'If nobody can play, the fewest pips wins, less your own.\n'
-            + `The first to ${Rules.TARGET} points wins the game.`,
+            + `The first to ${Rules.TARGET} points wins the game.\n`
+            + 'With Four-Way Double, the first double can be played on in four ways: along the line, '
+            + 'and then across it too once it has a tile on both sides.',
         buttons: [{ label: 'Close' }],
     }));
 
@@ -575,12 +637,16 @@
     function isValidState(state, count) {
         const isCount = (value) => Number.isInteger(value) && value >= 0;
         const lists = [state.hands, state.scores, state.out, state.did, state.lacks];
-        const laid = state.line.map((tile) => TILES.findIndex(
-            ([low, high]) => low === Math.min(...tile) && high === Math.max(...tile)));
+        const laid = laidTiles(state);
+        const { arms = [], spinner = null } = state;
+        const isDouble = spinner === null || state.line[spinner][0] === state.line[spinner][1];
         const all = [...state.hands.flat(), ...state.pile, ...laid];
         return state.count === count && lists.every((list) => list.length === count)
             && all.length === TILES.length && TILES.every((_, tile) => all.includes(tile))
             && state.line.every((tile, i) => i === 0 || state.line[i - 1][1] === tile[0])
+            && isDouble && (spinner !== null || !arms.flat().length)
+            && arms.every((arm) => arm.every((tile, i) => (
+                tile[0] === (i ? arm[i - 1][1] : state.line[spinner][0]))))
             && state.scores.every(isCount) && isCount(state.turn) && state.turn < count
             && isCount(state.lead) && state.lead < count && isCount(state.drawn) && isCount(state.round)
             && isCount(state.first) && state.first <= Math.max(0, state.line.length - 1)
@@ -591,8 +657,32 @@
             && Boolean(Rules.view(state, 0, false));
     }
 
+    function hear({ view: before }, { view, viewer, mode }) {
+        if (view.round !== before.round) {
+            Sound.card(5);
+            return;
+        }
+        if (laidTiles(view).length > laidTiles(before).length) {
+            Sound.place();
+        } else if (view.pile < before.pile) {
+            Sound.card();
+        } else if (view.latest !== null && view.did[view.latest]?.passed) {
+            Sound.pass();
+        }
+        if (view.roundEnd && !before.roundEnd) {
+            const { winner } = view.roundEnd;
+            (mode === 'local' || winner === viewer ? Sound.good : Sound.lost)();
+        } else if (view.sizes.some((size, seat) => size === 1 && before.sizes[seat] > 1)) {
+            // Someone is about to go out.
+            Sound.alert();
+        }
+    }
+
     const party = Party.createGame({
         name: 'dominoes',
+        hear,
+        // Looking at the end of a round isn't a turn.
+        isTurn: ({ view, canPlay }) => canPlay && !view.roundEnd,
         rules: Rules,
         hasSecrets: true,
         isLong: true,

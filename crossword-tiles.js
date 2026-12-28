@@ -777,8 +777,26 @@
 
     const isText = (value, pattern) => typeof value === 'string' && pattern.test(value);
 
+    function hear(before, { view }) {
+        const { last } = view;
+        if (view.turn === before.view.turn && !view.ended) {
+            return;
+        }
+        if (last?.words) {
+            Sound.place(last.squares.length);
+            if (last.squares.length === Rules.RACK_SIZE) {
+                Sound.good();
+            }
+        } else if (last?.swapped) {
+            Sound.card(last.swapped);
+        } else {
+            Sound.pass();
+        }
+    }
+
     const party = Party.createGame({
         name: 'crossword-tiles',
+        hear,
         rules: Rules,
         hasSecrets: true,
         draw,

@@ -275,8 +275,30 @@
     const isSeats = (list, count) => list.every(
         (seat) => Number.isInteger(seat) && seat >= 0 && seat < count);
 
+    function hear({ view: before }, { view, result, viewer, mode }) {
+        const guessed = view.shown.findIndex((isShown, i) => isShown && !before.shown[i]);
+        if (guessed >= 0) {
+            const kind = view.key[guessed];
+            const isRight = kind === String(before.turn);
+            const isMyTeam = mode === 'local' || Rules.teamOf(view, viewer) === before.turn;
+            if (kind === 'x') {
+                Sound.boom();
+            } else if (isRight) {
+                (isMyTeam ? Sound.good : Sound.capture)();
+            } else {
+                Sound.bad();
+            }
+        } else if (view.log.length > before.log.length && !result) {
+            // A new clue.
+            Sound.alert();
+        } else if (view.turn !== before.turn) {
+            Sound.pass();
+        }
+    }
+
     const party = Party.createGame({
         name: 'word-spies',
+        hear,
         rules: Rules,
         hasSecrets: true,
         draw,

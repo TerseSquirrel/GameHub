@@ -335,8 +335,25 @@
                 && state.latest.cards.every(isCard) && state.latest.seat < count));
     }
 
+    function hear({ view: before }, { view, viewer, mode }) {
+        const { latest } = view;
+        if (view.claims === before.claims) {
+            return;
+        }
+        if (!latest) {
+            Sound.card(5);
+        } else if (mode === 'local' || latest.seat === viewer) {
+            (latest.isRight ? Sound.good : Sound.bad)();
+        } else if (latest.isRight) {
+            Sound.lost();
+        }
+    }
+
     const party = Party.createGame({
         name: 'trios',
+        hear,
+        // Everyone plays at once.
+        isTurn: () => false,
         // Ticks let the computers look at the same time as everyone else. The
         // rooms only have people, so they don't need them.
         rules: { ...Rules, tickMs: TICK_MS, tick: (state) => state },

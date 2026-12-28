@@ -468,8 +468,41 @@ const Arena = (() => {
                     && (out === null || isCount(out.at)));
         }
 
+        function hear(before, now) {
+            const old = rules.read(before.view);
+            const view = rules.read(now.view);
+            const secondsOf = ({ wait }) => Math.ceil((wait * tickMs) / 1000);
+            if (view.wait) {
+                if (secondsOf(view) !== secondsOf(old)) {
+                    Sound.tick();
+                }
+                return;
+            }
+            if (old.wait) {
+                Sound.go();
+            }
+            const isMe = (seat) => isLocal() || seat === now.viewer;
+            const outs = view.players.flatMap(({ out }, seat) => (
+                out && !old.players[seat].out ? [seat] : []));
+            if (outs.some(isMe)) {
+                Sound.boom();
+            } else if (outs.length) {
+                Sound.capture();
+            }
+            if (view.players.some(({ cells }, seat) => isMe(seat) && old.foods?.includes(cells[0]))) {
+                Sound.bite();
+            }
+            // The walls have moved in.
+            if (rules.closedRings?.(view.steps) > rules.closedRings?.(old.steps)) {
+                Sound.alert();
+            }
+        }
+
         const party = Party.createGame({
             name: game.name,
+            hear,
+            // Everyone plays at once.
+            isTurn: () => false,
             rules: heldRules,
             chooseMove: game.chooseMove,
             draw,

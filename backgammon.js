@@ -5,8 +5,6 @@
     const { BAR, OFF, CHECKERS } = Rules;
     const SIDES = ['White', 'Black'];
     const STEP_MS = 380;
-    // How long the dice rattle, in seconds.
-    const ROLL_SOUND = 0.55;
 
     // The board is 14 columns wide and 12 rows high, measured in checkers.
     const BAR_COLUMN = 6;
@@ -266,6 +264,7 @@
             .map((step) => step.die));
         if (die) {
             pending.push([place, die]);
+            Sound.place();
             versus.redraw();
         }
     }
@@ -277,14 +276,14 @@
     // Lets a player know that the other one hit their checker.
     function soundHit(before, after) {
         if (isAgainstSomeone() && after[info.viewer][BAR] > before[info.viewer][BAR]) {
-            Sound.tones([330, 208], { type: 'triangle', volume: 0.5 });
+            Sound.lost();
         }
     }
 
     function soundRoll() {
         Sound.dice();
         if (isAgainstSomeone() && info.view.turn === info.viewer) {
-            Sound.tones([659, 880], { delay: ROLL_SOUND });
+            Sound.turn();
         }
     }
 
@@ -605,6 +604,8 @@
 
     const versus = Versus.createGame({
         name: 'backgammon',
+        // Called after the dice instead, once the other player's turn has been shown.
+        isTurn: () => false,
         rules: Rules,
         draw,
         chooseMove,

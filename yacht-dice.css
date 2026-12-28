@@ -602,3 +602,12 @@
         font-size: 0.75rem;
     }
 }
+
+/* Titles beside the back link leave room for the speaker. */
+@media (orientation: portrait) and (max-width: 480px) {
+    .game h1,
+    .game h1.long-title {
+        margin-right: 36px;
+        font-size: min(1.7rem, (100vw - 156px) / 6);
+    }
+}

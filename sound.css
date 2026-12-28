@@ -50,6 +50,13 @@
     stroke-width: 6;
 }
 
+@media (max-width: 480px) {
+    .sound-button {
+        top: -8px;
+        height: 34px;
+    }
+}
+
 @media (orientation: landscape) and (max-height: 480px) {
     .game > .sound-button {
         /* Keeps it in the left column, beside the board. */

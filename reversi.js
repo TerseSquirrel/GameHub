@@ -296,8 +296,18 @@
             && (Rules.moves(cells, turn).length > 0 || Boolean(Rules.result(state)));
     }
 
+    // A knock for the disc and for each one that turns over.
+    function hear({ view: { cells } }, { view, result }) {
+        Sound.place(view.cells.filter((owner, cell) => owner !== cells[cell]).length);
+        // Someone has to miss their turn.
+        if (view.passed && !result) {
+            Sound.alert();
+        }
+    }
+
     const versus = Versus.createGame({
         name: 'reversi',
+        hear,
         rules: Rules,
         draw,
         chooseMove,

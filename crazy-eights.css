@@ -570,3 +570,40 @@
         font-size: 0.9rem;
     }
 }
+
+/* Titles beside the back link leave room for the speaker. */
+@media (orientation: portrait) and (max-width: 480px) {
+    .game h1,
+    .game h1.long-title {
+        margin-right: 36px;
+        font-size: min(1.7rem, (100vw - 156px) / 7.5);
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game h1,
+    .game h1.long-title {
+        justify-self: end;
+        margin-right: 36px;
+        margin-left: 0;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 640px) {
+    .game h1,
+    .game h1.long-title {
+        font-size: 13px;
+    }
+}
+
+/* A shorter back link, so the title fits between it and the speaker. */
+@media (orientation: landscape) and (max-height: 480px) {
+    .game > .back-link {
+        font-size: 0;
+    }
+
+    .back-link::before {
+        content: "\2190  Hub";
+        font-size: 0.85rem;
+    }
+}

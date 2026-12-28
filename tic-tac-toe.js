@@ -101,8 +101,11 @@
             && cells.every((seat) => seat === null || isSeat(seat));
     }
 
+    const hear = () => Sound.place();
+
     const versus = Versus.createGame({
         name: 'tic-tac-toe',
+        hear,
         rules: Rules,
         draw,
         chooseMove,

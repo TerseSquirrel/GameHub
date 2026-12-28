@@ -2,10 +2,11 @@
 // saving, and the text and buttons around the board. versus.js does the same for
 // two players.
 //
-// The page needs #mode (a select), #new-game, #leave, #scores, #turn and #lobby,
+// The page needs sound.js, and #mode (a select), #new-game, #leave, #scores, #turn and #lobby,
 // which is inside the board and covers it. #players, a select with how many play,
-// is optional and hidden online. The options in #mode decide which ways of
-// playing are offered: 'local' for people sharing this device, 'online', and
+// is optional and hidden online. #variant, a select with other ways to play, is
+// optional too, and online only the host can change it. The options in #mode
+// decide which ways of playing are offered: 'local' for people sharing this device, 'online', and
 // anything else is a level for computers in every other seat.
 const Party = (() => {
     'use strict';
@@ -32,7 +33,7 @@ const Party = (() => {
     //   hasSecrets     hides the board on a shared device until the next player
     //                  says they are holding it. It can be a function of info.
     //   delay          how long computers wait before moving, in milliseconds
-    //   getOptions()   passed to rules.start for a new game
+    //   hear, isTurn   for the sounds, described in sound.js
     //   isLong         asks before giving up a game that isn't over. It can be a
     //                  function of info.
     //
@@ -59,8 +60,12 @@ const Party = (() => {
         const leaveEl = byId('leave');
         const scoresEl = byId('scores');
         const lobbyEl = byId('lobby');
+        const variantEl = byId('variant');
         const modes = [...modeEl.options].map((option) => option.value);
+        const playSounds = Sound.watch(game);
+        const getOptions = () => ({ variant });
 
+        let variant = variantEl?.value;
         let mode = modes[0];
         // The game on this device. An online one belongs to its room.
         let local = newLocal(Number(playersEl?.value) || rules.seats.min);
@@ -83,7 +88,7 @@ const Party = (() => {
 
         function newLocal(count, wins = Array(count).fill(0), starter = 0) {
             return {
-                count, wins, starter, state: rules.start(starter, count, game.getOptions?.()),
+                count, wins, starter, state: rules.start(starter, count, getOptions()),
             };
         }
 
@@ -113,7 +118,7 @@ const Party = (() => {
         }
 
         function save() {
-            GameHub.save(game.name, { mode, local });
+            GameHub.save(game.name, { mode, variant, local });
         }
 
         function startComputers() {
@@ -169,7 +174,7 @@ const Party = (() => {
             game: game.name,
             lobbyEl,
             party: rules.seats,
-            getOptions: game.getOptions,
+            getOptions,
             onChange(state) {
                 online = state;
                 if (mode === 'online') {
@@ -243,6 +248,9 @@ const Party = (() => {
                         info.result && mode === 'online' ? describeNext() : ''];
             setText(byId('turn'), parts.filter(Boolean).join(' '));
             drawButtons(info);
+            if (mode !== 'online' || online.connected || info.isWaiting) {
+                playSounds(info);
+            }
         }
 
         function describe({ view, result, names }) {
@@ -349,6 +357,10 @@ const Party = (() => {
                 playersEl.hidden = isOnline;
                 playersEl.value = local.count;
             }
+            if (variantEl) {
+                variantEl.hidden = isOnline && !online.canChoose;
+                variantEl.value = variant;
+            }
             modeEl.value = mode;
         }
 
@@ -444,6 +456,24 @@ const Party = (() => {
             playersEl.value = local.count;
             confirm('Change players?', 'Change', () => restart(count, false));
         });
+        variantEl?.addEventListener('change', () => {
+            const next = variantEl.value;
+            const change = () => {
+                variant = next;
+                if (mode === 'online') {
+                    refresh();
+                } else {
+                    restart(local.count, false);
+                }
+            };
+            variantEl.value = variant;
+            // Online it is for the next game, so nothing is lost.
+            if (mode === 'online') {
+                change();
+            } else {
+                confirm('Change the rules?', 'Change', change);
+            }
+        });
         newGameEl.addEventListener('click', () => {
             if (mode === 'online') {
                 session.start();
@@ -484,9 +514,10 @@ const Party = (() => {
         // things it sets up after calling createGame.
         queueMicrotask(() => {
             const saved = GameHub.load(game.name);
-            if (isValid(saved.local)) {
-                local = saved.local;
+            if ([...(variantEl?.options ?? [])].some(({ value }) => value === saved.variant)) {
+                ({ variant } = saved);
             }
+            local = isValid(saved.local) ? saved.local : newLocal(local.count);
             // An invitation goes straight to its game.
             setMode(Online.linkedCode() ? 'online'
                 : modes.includes(saved.mode) ? saved.mode : modes[0]);
