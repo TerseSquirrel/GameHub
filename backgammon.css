@@ -1,0 +1,373 @@
+.game {
+    max-width: 640px;
+    /* A little wider than it is tall. */
+    --board-size: max(220px, min(100%, 640px, (100vh - var(--controls-height)) * 14 / 12));
+}
+
+@supports (height: 100dvh) {
+    .game {
+        --board-size: max(220px, min(100%, 640px, (100dvh - var(--controls-height)) * 14 / 12));
+    }
+}
+
+.game > .board {
+    aspect-ratio: 14 / 12;
+    border-radius: 6px;
+    background-color: #2f4f4f;
+}
+
+#pips {
+    white-space: nowrap;
+}
+
+/* ----- Points, bar and trays ----- */
+
+.field {
+    /* One checker. */
+    --unit: calc(100cqw / 14);
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #2f7359 calc(100% * 6 / 14), #2f4f4f 0 calc(100% * 7 / 14),
+        #2f7359 0 calc(100% * 13 / 14), #2f4f4f 0);
+}
+
+.spot {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--column) * var(--unit));
+    width: var(--unit);
+    height: calc(var(--unit) * 5);
+    padding: 0;
+    border: none;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-size: calc(var(--unit) * 0.55);
+    font-weight: bold;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.spot.top {
+    top: 0;
+    bottom: auto;
+}
+
+.spot.open {
+    cursor: pointer;
+}
+
+.spot:focus-visible {
+    outline: none;
+}
+
+/* Drawn over the checkers. */
+.spot:focus-visible .ring {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border: 3px solid #fff;
+    outline: 1px solid #17212b;
+}
+
+.point::before {
+    content: '';
+    position: absolute;
+    inset: 4% 3% 0;
+    background-color: #8ea6c4;
+    clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+
+.point.top::before {
+    inset: 0 3% 4%;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.point.odd::before {
+    background-color: #5d86a8;
+}
+
+.point.top.odd::before {
+    background-color: #8ea6c4;
+}
+
+.point.top:not(.odd)::before {
+    background-color: #5d86a8;
+}
+
+.spot.bar {
+    height: 100%;
+}
+
+.spot.tray {
+    display: flex;
+    flex-direction: column;
+    height: 50%;
+    box-shadow: inset 2px 0 #17212b;
+    line-height: calc(var(--unit) * 0.9);
+    text-align: center;
+}
+
+.spot.tray.top {
+    justify-content: flex-end;
+}
+
+/* Where the picked checker can go. */
+.point.target::before {
+    background-color: #f3d9a4;
+}
+
+.tray.target {
+    background-color: rgba(243, 217, 164, 0.5);
+}
+
+.target::after {
+    content: '';
+    position: absolute;
+    bottom: calc(var(--unit) * 5 - var(--unit) * 0.75);
+    left: 25%;
+    z-index: 3;
+    width: 50%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: #f3d9a4;
+    box-shadow: 0 0 0 2px #17212b;
+}
+
+.target.top::after {
+    top: calc(var(--unit) * 5 - var(--unit) * 0.75);
+    bottom: auto;
+}
+
+/* Where the last turn's checkers came from. */
+.point.left {
+    box-shadow: inset 0 -4px #f3d9a4;
+}
+
+.point.top.left {
+    box-shadow: inset 0 4px #f3d9a4;
+}
+
+/* ----- Checkers ----- */
+
+.checkers {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.checker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    width: var(--unit);
+    height: var(--unit);
+    border: max(1.5px, var(--unit) * 0.06) solid #17212b;
+    border-radius: 50%;
+    font-size: calc(var(--unit) * 0.5);
+    font-weight: bold;
+    transform: translate(calc(var(--x) * var(--unit)), calc(var(--y) * var(--unit)));
+    transition: transform 0.3s ease-in-out, height 0.3s;
+}
+
+.checker.white {
+    background: radial-gradient(#fff 45%, #b9c8da 47%, #f1f5fa 54%);
+    color: #17212b;
+}
+
+.checker.black {
+    border-color: #8ea6c4;
+    background: radial-gradient(#2b3a48 45%, #4c6076 47%, #17212b 54%);
+    color: #fff;
+}
+
+.checker.off {
+    height: calc(var(--unit) / 3);
+    border-width: 1px;
+    border-radius: 3px;
+}
+
+.checker.white.off {
+    background: #f1f5fa;
+}
+
+.checker.black.off {
+    background: #17212b;
+}
+
+.checker.movable {
+    border-width: max(3px, var(--unit) * 0.13);
+    border-color: #efb23e;
+    box-shadow: 0 0 0 1px #17212b;
+}
+
+.checker.picked {
+    border-color: #17212b;
+    background: #f3d9a4;
+    color: #17212b;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+/* Moved in the last turn. */
+.checker.moved:empty::after {
+    content: '';
+    width: 34%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: #c0202f;
+    box-shadow: 0 0 0 1.5px #fff;
+}
+
+/* ----- Dice and buttons ----- */
+
+.middle {
+    position: absolute;
+    top: calc(var(--unit) * 5);
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: calc(var(--unit) * 0.25);
+    width: calc(var(--unit) * 6);
+    height: calc(var(--unit) * 2);
+}
+
+.dice {
+    left: 0;
+    pointer-events: none;
+}
+
+.actions {
+    left: calc(var(--unit) * 7);
+}
+
+.die {
+    width: calc(var(--unit) * 1.2);
+    height: calc(var(--unit) * 1.2);
+    border: 1px solid #17212b;
+    border-radius: 20%;
+    background-color: #f1f5fa;
+    fill: #17212b;
+}
+
+.die.black {
+    border-color: #b0c4de;
+    background-color: #17212b;
+    fill: #fff;
+}
+
+.die.used {
+    opacity: 0.35;
+}
+
+.actions .game-button {
+    flex: 1;
+    height: 88%;
+    padding: 0;
+    font-size: clamp(0.8rem, var(--unit) * 0.55, 1.1rem);
+}
+
+.actions .game-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+#done:not(:disabled) {
+    background-color: #f3d9a4;
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 340px;
+        gap: 8px;
+    }
+
+    .hint {
+        font-size: 0.9rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        max-width: 700px;
+        row-gap: 6px;
+    }
+
+    .game h1.long-title {
+        font-size: 1.5rem;
+    }
+
+    .back-link {
+        padding: 2px 4px;
+    }
+
+    .score-value {
+        font-size: 1rem;
+    }
+
+    .game .toolbar .game-select,
+    .game .toolbar .game-button {
+        padding: 9px 8px;
+        font-size: 0.8rem;
+    }
+
+    .turn {
+        font-size: 1rem;
+    }
+
+    .hint {
+        font-size: 0.85rem;
+    }
+
+    .game > .board {
+        width: min((100vh - 20px) * 14 / 12, 100vw - 250px);
+        width: min((100dvh - 20px) * 14 / 12, 100vw - 250px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .checker {
+        transition: none;
+    }
+}
+
+/* The narrowest phones, where online play has three buttons to fit. */
+@media (max-width: 370px) {
+    .toolbar {
+        gap: 6px;
+    }
+
+    .game .toolbar .game-select,
+    .game .toolbar .game-button {
+        padding: 10px 8px;
+        font-size: 0.85rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 640px) {
+    .toolbar {
+        gap: 5px;
+    }
+
+    .game .toolbar .game-select,
+    .game .toolbar .game-button {
+        padding: 7px 6px;
+        font-size: 0.75rem;
+    }
+
+    .score-box {
+        padding: 2px 4px;
+    }
+
+    .score-label {
+        font-size: 0.65rem;
+    }
+}

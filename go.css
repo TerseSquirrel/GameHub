@@ -1,0 +1,198 @@
+.game {
+    --controls-height: 340px;
+}
+
+.board {
+    background-color: #f3d9a4;
+}
+
+.lines,
+.points {
+    position: absolute;
+    inset: 0;
+}
+
+.lines {
+    stroke: #2f4f4f;
+    stroke-linecap: square;
+    stroke-width: 0.45;
+}
+
+.lines circle {
+    fill: #2f4f4f;
+    stroke: none;
+}
+
+.points {
+    display: grid;
+    grid-template: repeat(9, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr));
+}
+
+.point {
+    position: relative;
+    padding: 0;
+    border: none;
+    background: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.point.open {
+    cursor: pointer;
+}
+
+.point:focus-visible {
+    z-index: 1;
+    border-radius: 5px;
+    outline: 3px solid #285f96;
+    outline-offset: -2px;
+}
+
+/* The stone. */
+.point::before {
+    position: absolute;
+    inset: 4%;
+    box-sizing: border-box;
+    border-radius: 50%;
+}
+
+.point[data-stone='black']::before {
+    content: '';
+    background-color: #17212b;
+}
+
+.point[data-stone='white']::before {
+    content: '';
+    border: 0.3cqw solid #2f4f4f;
+    background-color: #fff;
+}
+
+.point.dead::before {
+    opacity: 0.45;
+}
+
+/* What is marked on a point: the newest stone, or whose point it is. */
+.point::after {
+    position: absolute;
+}
+
+.point.last::after {
+    content: '';
+    inset: 29%;
+    border: 0.6cqw solid currentcolor;
+    border-radius: 50%;
+}
+
+.point[data-stone='black'] {
+    color: #fff;
+}
+
+.point[data-stone='white'] {
+    color: #17212b;
+}
+
+.point[data-owner='black']::after,
+.point[data-owner='white']::after {
+    content: '';
+    inset: 34%;
+    border: 0.3cqw solid #2f4f4f;
+    background-color: #17212b;
+}
+
+.point[data-owner='white']::after {
+    background-color: #fff;
+}
+
+/* A cross over dead stones. */
+.point.dead {
+    background: linear-gradient(45deg, transparent 47%, #c0202f 47% 53%, transparent 53%),
+        linear-gradient(-45deg, transparent 47%, #c0202f 47% 53%, transparent 53%);
+}
+
+/* Shows the stone that a click would place. */
+@media (hover: hover) {
+    [data-next='black'] .open:hover::before,
+    [data-next='white'] .open:hover::before {
+        content: '';
+        background-color: #17212b;
+        opacity: 0.35;
+    }
+
+    [data-next='white'] .open:hover::before {
+        background-color: #fff;
+        opacity: 0.6;
+    }
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 322px;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    .score-box {
+        min-width: 50px;
+        padding: 4px 7px;
+    }
+
+    .score-label {
+        font-size: 0.7rem;
+    }
+
+    .turn {
+        font-size: 1.05rem;
+    }
+
+    .hint {
+        padding: 0;
+        font-size: 0.9rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game > .board {
+        align-self: start;
+    }
+
+    /* Beside the back link, to leave room for the buttons. */
+    .game h1 {
+        justify-self: end;
+        margin-top: -36px;
+        font-size: 1.75rem;
+    }
+
+    .game-select,
+    .toolbar .game-button {
+        padding: 9px 6px;
+        font-size: 0.78rem;
+    }
+
+    .score-box {
+        min-width: 40px;
+        padding: 3px 5px;
+    }
+
+    .score-label {
+        font-size: 0.62rem;
+    }
+
+    .toolbar,
+    .game {
+        row-gap: 7px;
+    }
+
+    .toolbar {
+        column-gap: 4px;
+    }
+
+    .turn {
+        font-size: 1rem;
+    }
+
+    .hint {
+        font-size: 0.8rem;
+    }
+}

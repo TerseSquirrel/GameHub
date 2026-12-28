@@ -45,6 +45,11 @@
     gap: 8px;
 }
 
+.lobby-name {
+    display: block;
+}
+
+.lobby-name input,
 .lobby-join input {
     display: block;
     box-sizing: border-box;
@@ -57,9 +62,41 @@
     font: inherit;
     font-size: 1.25rem;
     font-weight: bold;
-    letter-spacing: 0.15em;
     text-align: center;
+}
+
+.lobby-name input {
+    width: 12rem;
+    max-width: 100%;
+    font-size: 1.1rem;
+}
+
+.lobby-join input {
+    letter-spacing: 0.15em;
     text-transform: uppercase;
+}
+
+.lobby-players {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lobby-players:empty,
+.lobby-status:empty {
+    display: none;
+}
+
+.lobby-players li {
+    padding: 4px 10px;
+    border-radius: 5px;
+    background-color: #2f4f4f;
+    color: #fff;
+    font-weight: 600;
 }
 
 .lobby-join .game-button {

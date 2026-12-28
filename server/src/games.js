@@ -1,12 +1,52 @@
 // The rules files are plain scripts that the pages also load, so each one adds
 // itself to globalThis.
+import '../../backgammon-rules.js';
+import '../../checkers-rules.js';
+import '../../chess-rules.js';
+import '../../four-in-a-row-rules.js';
+import '../../go-rules.js';
+import '../../reversi-rules.js';
+import '../../sea-battle-rules.js';
 import '../../tic-tac-toe-rules.js';
 
-// Each game has:
+// Players are numbered by seat, from 0. States are plain JSON and are never
+// changed in place. Each two player game has:
+//
 //   start(starter)            the state of a new round
-//   play(state, seat, move)   the next state, or null if the move isn't allowed
-//   result(state)             null, or { winner } with a seat, or null for a draw
-//   view(state, seat)         what that seat may see
+//   play(state, seat, move)   the next state, or null if the move isn't allowed.
+//                             move can be anything a cheat might send. Dice and
+//                             other chance belong here, so the room rolls them.
+//   result(state)             null, or { winner, reason, points } when it is over.
+//                             winner is a seat, or null for a draw. reason is
+//                             optional text, such as 'By checkmate.' points is
+//                             what a win adds to the score, or 1 if left out.
+//   view(state, seat, isOver) what that seat may see. Leave out any secrets,
+//                             unless isOver, which is also set by resigning.
+//   canAct(state, seat)       optional. Whether that seat may move now. Without
+//                             it, only the seat in state.turn can. It also has to
+//                             work on views.
+//
+// Multiplayer games are the same, except for these:
+//
+//   seats                     { min, max } players
+//   start(starter, count, options)
+//                             count is how many are playing. options come from the
+//                             host's page, so check them, and may be missing.
+//   result(state)             null, or { winners, reason }. winners is a list of
+//                             seats, which can be empty.
+//   drop(state, seat)         the state after a player has left for good. The game
+//                             must be able to go on without them.
+//   tickMs, tick(state)       only for games that run by themselves. tick returns
+//                             the next state, and is called every tickMs. The room
+//                             doesn't save between ticks. play can be used at any
+//                             time, and sets what the next tick will do.
 export const games = {
+    backgammon: globalThis.BackgammonRules,
+    checkers: globalThis.CheckersRules,
+    chess: globalThis.ChessRules,
+    'four-in-a-row': globalThis.FourInARowRules,
+    go: globalThis.GoRules,
+    reversi: globalThis.ReversiRules,
+    'sea-battle': globalThis.SeaBattleRules,
     'tic-tac-toe': globalThis.TicTacToeRules,
 };

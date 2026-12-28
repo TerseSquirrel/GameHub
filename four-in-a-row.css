@@ -1,0 +1,182 @@
+.game {
+    /* The board is wider than it is tall. */
+    --board-size: max(220px, min(100%, 500px, (100vh - var(--controls-height)) * 7 / 6));
+}
+
+@supports (height: 100dvh) {
+    .game {
+        --board-size: max(220px, min(100%, 500px, (100dvh - var(--controls-height)) * 7 / 6));
+    }
+}
+
+.board {
+    --face: #8ea6c4;
+    aspect-ratio: 7 / 6;
+}
+
+.columns {
+    position: absolute;
+    inset: 1.2cqw;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+/* Discs fall behind the face of the board, which has a hole for each cell. */
+.column {
+    display: grid;
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    position: relative;
+    z-index: 0;
+    overflow: hidden;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background-color: #f1f5fa;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.column.open {
+    cursor: pointer;
+}
+
+.column:focus-visible {
+    z-index: 1;
+    outline: 3px solid #17212b;
+}
+
+.cell {
+    position: relative;
+}
+
+.cell::after {
+    content: '';
+    position: absolute;
+    /* Hides the thin gaps that rounding can leave between cells. */
+    inset: -0.5px;
+    z-index: 2;
+    background: radial-gradient(circle closest-side, transparent 84%, var(--face) 87%);
+}
+
+.disc {
+    position: absolute;
+    inset: 5%;
+    z-index: 1;
+    border-radius: 50%;
+}
+
+.last .disc {
+    animation: drop calc(0.12s + var(--row) * 0.05s) cubic-bezier(0.5, 0, 0.9, 0.7);
+}
+
+.disc.red {
+    background-color: #c0202f;
+}
+
+.disc.blue {
+    background-color: #285f96;
+}
+
+/* A plus or a ring, so the sides differ by more than color. */
+.disc.red::before,
+.disc.red::after {
+    content: '';
+    position: absolute;
+    inset: 45% 27%;
+    border-radius: 2px;
+    background-color: #f7c9cd;
+}
+
+.disc.red::after {
+    transform: rotate(90deg);
+}
+
+.disc.blue::before {
+    content: '';
+    position: absolute;
+    inset: 27%;
+    border: 0.9cqw solid #c6dcf2;
+    border-radius: 50%;
+}
+
+/* A ring around the newest disc, and a thicker one around a winning four. */
+.last::before,
+.line::before {
+    content: '';
+    position: absolute;
+    inset: 4%;
+    z-index: 3;
+    border: 0.7cqw solid #fff;
+    border-radius: 50%;
+}
+
+.line::before {
+    border: 1.5cqw solid #f3d9a4;
+}
+
+.over .cell:not(.line) .disc {
+    opacity: 0.45;
+}
+
+/* Shows where a disc would land. */
+@media (hover: hover) {
+    .column.open:hover {
+        --face: #7e98b9;
+    }
+
+    .column.open:hover .landing {
+        background-color: #9fbbd8;
+    }
+
+    [data-next='red'] .column.open:hover .landing {
+        background-color: #e6a5ab;
+    }
+}
+
+.column.open:focus-visible .landing {
+    background-color: #9fbbd8;
+}
+
+[data-next='red'] .column.open:focus-visible .landing {
+    background-color: #e6a5ab;
+}
+
+@keyframes drop {
+    from {
+        transform: translateY(calc((var(--row) + 1) * -112%));
+    }
+}
+
+/* Leaves room for the controls beside the wider board. */
+@media (orientation: landscape) and (max-height: 480px) {
+    .game > .board {
+        width: min((100vh - 20px) * 7 / 6, 53vw);
+        width: min((100dvh - 20px) * 7 / 6, 53vw);
+        align-self: start;
+    }
+
+    .game-select,
+    .toolbar .game-button {
+        padding: 9px 6px;
+        font-size: 0.78rem;
+    }
+
+    .toolbar {
+        gap: 5px;
+    }
+
+    .turn {
+        font-size: 1rem;
+    }
+
+    .hint {
+        padding: 0;
+        font-size: 0.85rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .last .disc {
+        animation: none;
+    }
+}

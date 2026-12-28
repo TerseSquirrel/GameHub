@@ -1,0 +1,329 @@
+.game {
+    --controls-height: 436px;
+}
+
+.status {
+    min-height: 48px;
+    color: #2f4f4f;
+    text-align: center;
+}
+
+.report {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+/* Leaves room for the buttons beside it. */
+.game-select {
+    min-width: 0;
+    padding: 8px 6px;
+}
+
+.board {
+    overflow: hidden;
+    background-color: #6f9cc8;
+}
+
+.sea svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* ----- Squares ----- */
+
+.squares {
+    display: grid;
+    grid-template: repeat(10, minmax(0, 1fr)) / repeat(10, minmax(0, 1fr));
+    position: absolute;
+    inset: 0;
+}
+
+.square {
+    padding: 0;
+    border: none;
+    background: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.square:focus-visible {
+    outline: 3px solid #17212b;
+    outline-offset: -3px;
+}
+
+.square.open {
+    cursor: pointer;
+}
+
+.placing .square {
+    /* Dragging a ship shouldn't scroll the page. */
+    touch-action: none;
+}
+
+.square.ship {
+    cursor: grab;
+}
+
+@media (hover: hover) {
+    .square.open:hover {
+        background-color: rgba(255, 255, 255, 0.35);
+    }
+}
+
+/* ----- Drawings, ten units to a square ----- */
+
+.water {
+    fill: #6f9cc8;
+}
+
+.grid {
+    fill: none;
+    stroke: #a9c6e2;
+    stroke-width: 0.35;
+}
+
+.hull {
+    fill: #2f4f4f;
+    stroke: #17212b;
+    stroke-width: 0.6;
+}
+
+.deck {
+    fill: #8ea6c4;
+}
+
+.sunk .hull {
+    fill: #6d3a42;
+    stroke: #c0202f;
+    stroke-width: 1;
+}
+
+.moving .hull {
+    fill: #3f6d5b;
+    stroke: #fff;
+}
+
+.blocked .hull {
+    fill: #c0202f;
+    stroke: #fff;
+    stroke-dasharray: 2 1;
+}
+
+.miss {
+    fill: #fff;
+    stroke: #285f96;
+    stroke-width: 0.6;
+}
+
+.hit {
+    fill: #c0202f;
+    stroke: #fff;
+    stroke-width: 0.6;
+}
+
+.cross {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+}
+
+.latest {
+    fill: none;
+    stroke: #f3d9a4;
+    stroke-width: 1.1;
+}
+
+.aim {
+    fill: none;
+    stroke: #17212b;
+    stroke-width: 1.1;
+}
+
+.aim-back {
+    fill: #f3d9a4;
+}
+
+/* ----- Your fleet, the score and the buttons ----- */
+
+.dock {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    height: 132px;
+}
+
+.mini {
+    flex-shrink: 0;
+    width: 114px;
+    color: #2f4f4f;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.mini .sea {
+    overflow: hidden;
+    height: 114px;
+    border-radius: 5px;
+}
+
+.dock-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dock .score-box {
+    flex: 1;
+    padding: 2px 8px;
+}
+
+.dock .score-label {
+    font-size: 0.7rem;
+}
+
+.dock .game-button {
+    flex: 1;
+    min-width: 90px;
+    padding: 11px 14px;
+}
+
+.tally svg {
+    display: block;
+    width: 180px;
+    max-width: 100%;
+    height: 14px;
+    margin: 0 auto;
+}
+
+.tally .sunk {
+    opacity: 0.55;
+}
+
+.tally .strike {
+    stroke: #c0202f;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+/* Phones: the title goes beside the back link. */
+@media (orientation: portrait) and (max-width: 480px) {
+    .game {
+        --controls-height: 326px;
+        gap: 6px;
+    }
+
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -34px 10px 0 0;
+        font-size: 1.6rem;
+        line-height: 1.1;
+    }
+
+    .status {
+        min-height: 54px;
+        line-height: 1.25;
+    }
+
+    .turn {
+        font-size: 1rem;
+    }
+
+    .report,
+    .hint {
+        font-size: 0.85rem;
+    }
+
+    .dock {
+        height: 116px;
+    }
+
+    .mini {
+        width: 98px;
+    }
+
+    .mini .sea {
+        height: 98px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        row-gap: 5px;
+    }
+
+    .game h1.long-title {
+        margin-top: -40px;
+        margin-left: 110px;
+        font-size: 1.2rem;
+        line-height: 1.4;
+    }
+
+    .toolbar {
+        flex-wrap: nowrap;
+    }
+
+    .toolbar .game-button {
+        padding: 8px 9px;
+        font-size: 0.85rem;
+    }
+
+    .status {
+        min-height: 40px;
+        line-height: 1.25;
+    }
+
+    .turn {
+        font-size: 1rem;
+    }
+
+    .report,
+    .hint {
+        font-size: 0.8rem;
+        line-height: 1.2;
+    }
+
+    .dock {
+        gap: 10px;
+        height: 106px;
+    }
+
+    .mini {
+        width: 90px;
+    }
+
+    .mini .sea {
+        height: 90px;
+    }
+
+    .dock-side {
+        gap: 5px;
+    }
+
+    .dock .game-button {
+        min-width: 60px;
+    }
+
+    .tally svg {
+        width: 120px;
+        height: 10px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 345px) {
+    .game {
+        column-gap: 12px;
+    }
+
+    .toolbar {
+        gap: 5px;
+    }
+
+    .toolbar .game-button {
+        padding: 8px 6px;
+        font-size: 0.75rem;
+    }
+}

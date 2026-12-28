@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
+    <rect width="200" height="150" fill="#f0f0f0"/>
+    <rect x="29" y="14" width="142" height="122" rx="8" fill="#8ea6c4"/>
+    <g fill="#f1f5fa">
+        <circle cx="40" cy="25" r="8"/>
+        <circle cx="60" cy="25" r="8"/>
+        <circle cx="80" cy="25" r="8"/>
+        <circle cx="100" cy="25" r="8"/>
+        <circle cx="120" cy="25" r="8"/>
+        <circle cx="140" cy="25" r="8"/>
+        <circle cx="160" cy="25" r="8"/>
+        <circle cx="40" cy="45" r="8"/>
+        <circle cx="60" cy="45" r="8"/>
+        <circle cx="80" cy="45" r="8"/>
+        <circle cx="100" cy="45" r="8"/>
+        <circle cx="120" cy="45" r="8"/>
+        <circle cx="140" cy="45" r="8"/>
+        <circle cx="160" cy="45" r="8"/>
+        <circle cx="40" cy="65" r="8"/>
+        <circle cx="60" cy="65" r="8"/>
+        <circle cx="80" cy="65" r="8"/>
+        <circle cx="120" cy="65" r="8"/>
+        <circle cx="140" cy="65" r="8"/>
+        <circle cx="160" cy="65" r="8"/>
+        <circle cx="40" cy="85" r="8"/>
+        <circle cx="60" cy="85" r="8"/>
+        <circle cx="120" cy="85" r="8"/>
+        <circle cx="140" cy="85" r="8"/>
+        <circle cx="160" cy="85" r="8"/>
+        <circle cx="40" cy="105" r="8"/>
+        <circle cx="120" cy="105" r="8"/>
+        <circle cx="160" cy="105" r="8"/>
+        <circle cx="160" cy="125" r="8"/>
+    </g>
+    <g fill="#c0202f">
+        <circle cx="100" cy="65" r="8"/>
+        <circle cx="80" cy="85" r="8"/>
+        <circle cx="60" cy="105" r="8"/>
+        <circle cx="140" cy="105" r="8"/>
+        <circle cx="40" cy="125" r="8"/>
+        <circle cx="80" cy="125" r="8"/>
+        <circle cx="140" cy="125" r="8"/>
+    </g>
+    <g fill="#285f96">
+        <circle cx="100" cy="85" r="8"/>
+        <circle cx="80" cy="105" r="8"/>
+        <circle cx="100" cy="105" r="8"/>
+        <circle cx="60" cy="125" r="8"/>
+        <circle cx="100" cy="125" r="8"/>
+        <circle cx="120" cy="125" r="8"/>
+    </g>
+    <path fill="none" stroke="#f3d9a4" stroke-width="4" stroke-linecap="round" d="M40 125 100 65"/>
+</svg>

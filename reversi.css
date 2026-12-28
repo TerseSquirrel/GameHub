@@ -1,0 +1,216 @@
+.game > .board {
+    background-color: #2f4f4f;
+}
+
+.squares {
+    display: grid;
+    grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+    gap: 0.4cqw;
+    position: absolute;
+    inset: 1.4cqw;
+}
+
+.square {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 0;
+    border: none;
+    border-radius: 2px;
+    background-color: #2f7359;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.square:focus-visible {
+    z-index: 1;
+    outline: 3px solid #fff;
+}
+
+.disc {
+    box-sizing: border-box;
+    width: 84%;
+    height: 84%;
+    border-radius: 50%;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.square[data-side="black"] .disc {
+    border: 0.4cqw solid #4c6076;
+    background-color: #17212b;
+    animation: turn-black 0.3s ease-in-out;
+}
+
+.square[data-side="white"] .disc {
+    border: 0.4cqw solid #b0c4de;
+    background-color: #fff;
+    animation: turn-white 0.3s ease-in-out;
+}
+
+/* Two names, so that changing color plays it again. */
+@keyframes turn-black {
+    50% {
+        transform: scaleX(0.1);
+    }
+}
+
+@keyframes turn-white {
+    50% {
+        transform: scaleX(0.1);
+    }
+}
+
+/* Where the player can move. */
+.square.open {
+    cursor: pointer;
+}
+
+.square.open .disc {
+    width: 34%;
+    height: 34%;
+    border: 0.4cqw solid #17212b;
+    background-color: #f3d9a4;
+}
+
+@media (hover: hover) {
+    .square.open:hover {
+        background-color: #3f8f70;
+    }
+}
+
+.square.last::after {
+    content: '';
+    position: absolute;
+    width: 22%;
+    height: 22%;
+    border: 0.4cqw solid #fff;
+    border-radius: 50%;
+    background-color: #c0202f;
+}
+
+/* ----- Disc counts ----- */
+
+#discs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.count {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.count::before {
+    content: '';
+    width: 0.6em;
+    height: 0.6em;
+    border: 2px solid #b0c4de;
+    border-radius: 50%;
+    background-color: #17212b;
+}
+
+.count.white::before {
+    background-color: #fff;
+}
+
+.hidden-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 310px;
+        gap: 8px;
+    }
+
+    /* Leaves room for the link beside it. */
+    .game h1 {
+        font-size: 2.2rem;
+    }
+
+    .hint {
+        font-size: 0.9rem;
+    }
+}
+
+/* The narrowest phones, where online play has three buttons to fit. */
+@media (max-width: 370px) {
+    .game h1 {
+        font-size: 1.45rem;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    .game .toolbar .game-select,
+    .game .toolbar .game-button {
+        padding: 10px 8px;
+        font-size: 0.85rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        row-gap: 6px;
+    }
+
+    .game h1 {
+        font-size: 1.75rem;
+    }
+
+    .turn,
+    .score-value {
+        font-size: 1rem;
+    }
+
+    .back-link {
+        padding: 2px 4px;
+    }
+
+    .hint {
+        font-size: 0.85rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 700px) {
+    .toolbar {
+        gap: 5px;
+    }
+
+    .game {
+        row-gap: 4px;
+    }
+
+    .game h1 {
+        font-size: 1.5rem;
+    }
+
+    .game .toolbar .game-select,
+    .game .toolbar .game-button {
+        padding: 7px 6px;
+        font-size: 0.75rem;
+    }
+
+    .score-box {
+        padding: 2px 4px;
+    }
+
+    #discs {
+        gap: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .square .disc {
+        animation: none !important;
+        transition: none;
+    }
+}

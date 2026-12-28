@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backgammon - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="online.css?v=2">
+    <link rel="stylesheet" href="versus.css?v=1">
+    <link rel="stylesheet" href="backgammon.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="online.js?v=3" defer></script>
+    <script src="versus.js?v=1" defer></script>
+    <script src="backgammon-rules.js?v=1" defer></script>
+    <script src="backgammon.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1 class="long-title">Backgammon</h1>
+        <div class="toolbar">
+            <select class="game-select" id="mode" aria-label="Opponent">
+                <option value="easy">Computer: Easy</option>
+                <option value="hard">Computer: Hard</option>
+                <option value="local">Same Device</option>
+                <option value="online">Online</option>
+            </select>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+            <button type="button" class="game-button" id="leave" hidden>Leave</button>
+            <button type="button" class="game-button" id="resign" hidden>Resign</button>
+        </div>
+        <div class="toolbar">
+            <div class="score-box">
+                <span class="score-label" id="name0">You</span>
+                <span class="score-value" id="wins0">0</span>
+            </div>
+            <div class="score-box">
+                <span class="score-label">Pips to go</span>
+                <span class="score-value" id="pips">167 - 167</span>
+            </div>
+            <div class="score-box">
+                <span class="score-label" id="name1">Computer</span>
+                <span class="score-value" id="wins1">0</span>
+            </div>
+        </div>
+        <p class="turn" id="turn" role="status"></p>
+        <div class="board" id="board">
+            <div class="field">
+                <div id="spots" role="group" aria-label="Backgammon board"></div>
+                <div class="checkers" id="checkers" aria-hidden="true"></div>
+                <div class="middle dice" id="dice" role="img"></div>
+                <div class="middle actions">
+                    <button type="button" class="game-button" id="undo">Undo</button>
+                    <button type="button" class="game-button" id="done">Done</button>
+                </div>
+            </div>
+            <div id="lobby" hidden></div>
+        </div>
+        <p class="hint" id="hint">Tap a ringed checker, then a spot. Get home (bottom right), then off.</p>
+    </main>
+</body>
+</html>

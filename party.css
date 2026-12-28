@@ -1,0 +1,136 @@
+/* Shared by the multiplayer games. */
+.game {
+    /* Room for a toolbar, the scores, the turn and a hint. */
+    --controls-height: 345px;
+}
+
+.game [hidden] {
+    display: none;
+}
+
+.game .toolbar .game-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.scores {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 34px;
+}
+
+.player {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 4px 10px;
+    border: 2px solid #2f4f4f;
+    border-radius: 5px;
+    background-color: #2f4f4f;
+    color: #fff;
+    font-size: 0.9rem;
+}
+
+/* Marked with an arrow as well as a color. */
+.player.next {
+    border-color: #f3d9a4;
+    outline: 2px solid #2f4f4f;
+}
+
+.player.next::before {
+    content: '\25B6';
+    color: #f3d9a4;
+    font-size: 0.7em;
+}
+
+.player.gone {
+    background-color: #5f717e;
+}
+
+.player-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.player-score {
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.player-remove {
+    padding: 2px 6px;
+    border: 1px solid #fff;
+    border-radius: 4px;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.turn {
+    margin: 0;
+    min-height: 1.4em;
+    color: #2f4f4f;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Hides the board while a shared device changes hands. */
+.pass-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    border-radius: inherit;
+    background-color: #e4ebf4;
+    color: #2f4f4f;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.pass-cover p {
+    margin: 0;
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 310px;
+        gap: 8px;
+    }
+
+    .player {
+        padding: 2px 8px;
+        font-size: 0.85rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        row-gap: 7px;
+    }
+
+    .toolbar {
+        gap: 8px;
+    }
+
+    .player {
+        padding: 1px 7px;
+        font-size: 0.8rem;
+    }
+
+    .turn {
+        font-size: 1rem;
+    }
+}

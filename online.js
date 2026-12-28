@@ -1,4 +1,5 @@
-// Playing online, shared by the two player games. The rooms are in server/.
+// Playing online, shared by the two player and multiplayer games. The rooms are
+// in server/.
 const Online = (() => {
     'use strict';
 
@@ -10,6 +11,7 @@ const Online = (() => {
     const PONG_WAIT_MS = 6 * 1000;
     const RETRY_MS = [500, 1000, 2000, 4000, 8000];
     const COPIED_MS = 2000;
+    const LONGEST_NAME = 12;
 
     // Connections closed for these reasons aren't retried. server/src/room.js
     // has the same list.
@@ -17,7 +19,7 @@ const Online = (() => {
     const ENDINGS = {
         4000: 'Something went wrong. Please try again.',
         [REPLACED]: 'This game is open in another tab.',
-        4003: 'That game already has two players.',
+        4003: 'That game is full.',
         4004: 'That game was not found. It may have ended.',
         4005: 'The other player left the game.',
     };
@@ -39,7 +41,15 @@ const Online = (() => {
     //   connected  whether moves can be sent
     //   game       null until both players have joined, then the last state from
     //              the room: { seat, here, round, wins, draws, rematch, view, result }
-    function createSession({ game, lobbyEl, onChange }) {
+    //
+    // A multiplayer game gives party, as { min, max } players. People then have
+    // names, and the host starts each round with getOptions(). game is null until
+    // this player is in a round, and otherwise has:
+    //   { seat, host, players: [{ name, wins, here, left }], seats, round,
+    //     isPlaying, view, result }
+    function createSession({
+        game, lobbyEl, onChange, party = null, getOptions = () => undefined,
+    }) {
         const saveName = `${game}-online`;
         let isOpen = false;
         // The room being played in: { code, key }.
@@ -61,7 +71,12 @@ const Online = (() => {
         lobbyEl.innerHTML = `
             <div class="lobby-start">
                 <p class="lobby-message" role="alert"></p>
-                <button type="button" class="game-button lobby-create">Invite a Friend</button>
+                <label class="lobby-name">Your name
+                    <input type="text" maxlength="${LONGEST_NAME}" autocomplete="nickname"
+                        spellcheck="false">
+                </label>
+                <button type="button" class="game-button lobby-create">${
+                    party ? 'New Room' : 'Invite a Friend'}</button>
                 <form class="lobby-join">
                     <label>Or enter a code
                         <input type="text" maxlength="5" autocomplete="off" autocapitalize="characters"
@@ -75,7 +90,9 @@ const Online = (() => {
                 <div class="lobby-code"></div>
                 <button type="button" class="game-button lobby-share"></button>
                 <input type="text" class="lobby-link" readonly hidden aria-label="Link to share">
+                <ul class="lobby-players" aria-label="Players"></ul>
                 <div class="lobby-status" role="status"></div>
+                <button type="button" class="game-button lobby-begin">Start Game</button>
                 <button type="button" class="lobby-cancel">Cancel</button>
             </div>`;
         const find = (selector) => lobbyEl.querySelector(selector);
@@ -84,6 +101,10 @@ const Online = (() => {
         const inputEl = find('.lobby-join input');
         const shareEl = find('.lobby-share');
         const linkEl = find('.lobby-link');
+        const nameEl = find('.lobby-name input');
+        const beginEl = find('.lobby-begin');
+        find('.lobby-name').hidden = !party;
+        nameEl.value = GameHub.load('player').name || '';
 
         function update() {
             const playing = Boolean(latest?.view);
@@ -95,13 +116,58 @@ const Online = (() => {
             joinEl.querySelector('button').disabled = busy;
             if (room) {
                 find('.lobby-code').textContent = room.code;
-                find('.lobby-status').textContent = connected
-                    ? 'Waiting for the other player...' : 'Connecting...';
+                find('.lobby-status').textContent = describeWait();
+                drawPlayers();
             }
             onChange({ connected, game: playing ? latest : null });
         }
 
+        function describeWait() {
+            if (!connected) {
+                return 'Connecting...';
+            }
+            if (!party) {
+                return 'Waiting for the other player...';
+            }
+            const count = latest.players.filter(({ left }) => !left).length;
+            const host = latest.players[latest.host];
+            return latest.isPlaying ? 'You will join when this game ends.'
+                : count < party.min ? `Waiting for ${party.min - count} more to join...`
+                    : latest.host === latest.seat ? '' : `Waiting for ${host.name} to start...`;
+        }
+
+        function drawPlayers() {
+            const people = (party && latest?.players) || [];
+            const here = people.filter(({ left }) => !left);
+            find('.lobby-players').replaceChildren(...here.map((player) => {
+                const item = document.createElement('li');
+                const isMe = player === people[latest.seat];
+                item.textContent = `${player.name}${isMe ? ' (you)' : player.here ? '' : ' (away)'}`;
+                return item;
+            }));
+            beginEl.hidden = !connected || !party || latest.host !== latest.seat
+                || latest.isPlaying || here.length < party.min;
+        }
+
+        // Asks for a name first if there isn't one. Returns whether to go on.
+        function hasName() {
+            const name = nameEl.value.trim();
+            if (!party || name) {
+                if (party) {
+                    GameHub.save('player', { name });
+                }
+                return true;
+            }
+            message = 'Please enter your name.';
+            update();
+            nameEl.focus();
+            return false;
+        }
+
         async function create() {
+            if (!hasName()) {
+                return;
+            }
             busy = true;
             message = '';
             update();
@@ -125,6 +191,9 @@ const Online = (() => {
 
         function join() {
             const code = inputEl.value.trim().toUpperCase();
+            if (!hasName()) {
+                return;
+            }
             if (/^[A-Z]{5}$/.test(code)) {
                 inputEl.value = '';
                 inputEl.blur();
@@ -167,6 +236,7 @@ const Online = (() => {
         createEl.addEventListener('click', create);
         shareEl.addEventListener('click', share);
         find('.lobby-cancel').addEventListener('click', leave);
+        beginEl.addEventListener('click', start);
         joinEl.addEventListener('submit', (event) => {
             event.preventDefault();
             join();
@@ -196,7 +266,11 @@ const Online = (() => {
             update();
         }
 
-        // Ends the game for both players.
+        function start() {
+            send({ type: 'start', options: getOptions() });
+        }
+
+        // Ends a two player game for both.
         function leave() {
             send({ type: 'leave' });
             GameHub.save(saveName, {});
@@ -207,7 +281,7 @@ const Online = (() => {
 
         function connect() {
             disconnect();
-            const opened = new WebSocket(`${SERVER.replace('http', 'ws')}/rooms/${room.code}/socket`);
+            const opened = new WebSocket(`${SERVER.replace('http', 'ws')}/rooms/${room.code}/socket?game=${game}`);
             // Ignores a connection that has since been dropped.
             const on = (type, action) => opened.addEventListener(type, (event) => {
                 if (socket === opened) {
@@ -215,7 +289,9 @@ const Online = (() => {
                 }
             });
             on('open', () => {
-                send({ type: 'join', game, key: room.key });
+                send({
+                    type: 'join', game, key: room.key, name: nameEl.value.trim(),
+                });
                 ping();
             });
             on('message', (event) => receive(event.data));
@@ -264,6 +340,9 @@ const Online = (() => {
                 tries = 0;
                 latest = data;
                 update();
+            } else if (data.type === 'tick' && latest) {
+                latest = { ...latest, view: data.view };
+                onChange({ connected, game: latest });
             }
         }
 
@@ -318,8 +397,14 @@ const Online = (() => {
             // With neither, shows the lobby.
             open() {
                 isOpen = true;
-                const code = linkedCode() || GameHub.load(saveName).code;
-                if (code) {
+                const saved = GameHub.load(saveName);
+                const code = linkedCode() || saved.code;
+                if (code && party && saved.code !== code) {
+                    // New here, so check the name before joining.
+                    inputEl.value = code;
+                    message = '';
+                    update();
+                } else if (code) {
                     enter(code);
                 } else {
                     update();
@@ -331,8 +416,16 @@ const Online = (() => {
                 exit();
             },
             leave,
+            start,
+            // Takes out a player who has been away for a while.
+            remove(seat) {
+                send({ type: 'remove', seat });
+            },
             play(move) {
                 send({ type: 'move', move });
+            },
+            resign() {
+                send({ type: 'resign' });
             },
             rematch() {
                 send({ type: 'rematch' });

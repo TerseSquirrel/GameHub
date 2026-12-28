@@ -6,7 +6,7 @@ Play it here: https://achey.net/GameHub/
 
 ## Status
 
-All the one player games and Tic-Tac-Toe are playable. The other games on the index page are "Coming Soon" placeholders.
+All the one and two player games are playable. The other games on the index page are "Coming Soon" placeholders.
 
 ## How it works
 
@@ -24,6 +24,7 @@ Clone the repository and open `index.html` in a browser. There is nothing to ins
 Two player games can be played against the computer, on one device, or online by sharing a link or code. Online games go through a small service in `server/`, which runs on Cloudflare Workers. Each game gets its own room (a Durable Object) that keeps the state, checks every move, and sends each player only what they may see. A room is deleted when a player leaves, or after a week without use.
 
 - `<game>-rules.js` holds a game's rules. The page and the service both use it, so deploy the service whenever one changes.
+- `versus.js` runs the parts every two player game shares: opponents, turns, scores and saving.
 - `online.js` connects a page to its room.
 - To try it locally, run `npx wrangler dev` in `server/`, serve this folder on another port, such as with `python -m http.server 8000`, and open http://localhost:8000. Pages on `localhost` use the local service.
 - To deploy the service, run `npx wrangler deploy` in `server/`.
@@ -34,4 +35,4 @@ Pages load these files with a version number, such as `style.css?v=2`. Raise the
 
 ## License
 
-[MIT](LICENSE), except for the word lists in `daily-word-guess-words.js`. They come from [SCOWL](http://wordlist.aspell.net/), and that file includes its license.
+[MIT](LICENSE), except for the word lists in `daily-word-guess-words.js` and `dictionary.js`. They come from [SCOWL](http://wordlist.aspell.net/), and each file includes its license.
