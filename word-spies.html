@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Spies - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="online.css?v=2">
+    <link rel="stylesheet" href="party.css?v=1">
+    <link rel="stylesheet" href="word-spies.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="online.js?v=3" defer></script>
+    <script src="party.js?v=1" defer></script>
+    <script src="word-spies-rules.js?v=1" defer></script>
+    <script src="word-spies.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1 class="long-title">Word Spies</h1>
+        <div class="toolbar">
+            <select class="game-select" id="mode" aria-label="Where to play">
+                <option value="local">Same Device</option>
+                <option value="online">Online</option>
+            </select>
+            <select class="game-select" id="players" aria-label="Players">
+                <option value="2">2 Players</option>
+                <option value="3">3 Players</option>
+                <option value="4" selected>4 Players</option>
+                <option value="5">5 Players</option>
+                <option value="6">6 Players</option>
+                <option value="7">7 Players</option>
+                <option value="8">8 Players</option>
+            </select>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+            <button type="button" class="game-button" id="leave" hidden>Leave</button>
+            <button type="button" class="game-button" id="rules">Rules</button>
+        </div>
+        <div class="scores" id="scores"></div>
+        <p class="turn" id="turn" role="status"></p>
+        <div class="board" id="board">
+            <div class="words" id="words" role="group" aria-label="Words"></div>
+            <div id="lobby" hidden></div>
+        </div>
+        <div class="dock" id="dock">
+            <div class="summary">
+                <div id="tally" class="tally"></div>
+                <div id="clue" class="clue" role="status"></div>
+                <button type="button" class="game-button" id="history">Clues</button>
+            </div>
+            <form class="give" id="give" hidden>
+                <input type="text" id="clue-word" maxlength="20" autocomplete="off" autocapitalize="off"
+                    spellcheck="false" enterkeyhint="send" placeholder="Clue" aria-label="Clue, one word">
+                <select class="game-select" id="clue-count" aria-label="For how many words"></select>
+                <button type="submit" class="game-button">Give Clue</button>
+            </form>
+            <div class="choose" id="choose" hidden>
+                <button type="button" class="game-button" id="guess">Guess</button>
+                <button type="button" class="game-button" id="stop">End Turn</button>
+            </div>
+        </div>
+        <p class="hint" id="hint" role="status">For people only, with no computer players. Pass the device round, or play online.</p>
+    </main>
+</body>
+</html>

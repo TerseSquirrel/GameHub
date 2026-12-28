@@ -1,0 +1,489 @@
+.game {
+    --controls-height: 446px;
+    --board-height: clamp(200px, 100vh - var(--controls-height), 460px);
+    max-width: 600px;
+    gap: 9px;
+}
+
+@supports (height: 100dvh) {
+    .game {
+        --board-height: clamp(200px, 100dvh - var(--controls-height), 460px);
+    }
+}
+
+.game-select {
+    min-width: 0;
+    padding: 8px 6px;
+}
+
+.game .toolbar .game-button {
+    padding: 11px 12px;
+    white-space: nowrap;
+}
+
+/* Two rows, one for each team, as the players' seats go back and forth. */
+.scores {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 4px;
+    min-height: 0;
+}
+
+.scores:has(.player:nth-child(4)) {
+    grid-template-rows: auto auto;
+}
+
+.player {
+    justify-content: space-between;
+    min-width: 0;
+    gap: 4px;
+    padding: 2px 8px;
+    font-size: 0.85rem;
+}
+
+.player[data-seat] {
+    background-color: #285f96;
+}
+
+.scores:has(.player:nth-child(4)) .player:nth-child(even) {
+    background-color: #a01824;
+}
+
+.player-score {
+    flex-shrink: 0;
+}
+
+.turn {
+    min-height: 2.5em;
+    font-size: 1rem;
+    line-height: 1.25;
+}
+
+/* ----- The words ----- */
+
+.board {
+    width: 100%;
+    height: var(--board-height);
+    aspect-ratio: auto;
+    background-color: #8ea6c4;
+}
+
+.words {
+    display: grid;
+    grid-template: repeat(5, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+    gap: 1cqw;
+    position: absolute;
+    inset: 1cqw;
+}
+
+.word {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background-color: #f1f5fa;
+    color: #17212b;
+    font: inherit;
+    font-size: clamp(0.5rem, 3.25cqw, 1.05rem);
+    font-weight: bold;
+    line-height: 1;
+    text-transform: uppercase;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.word.long {
+    font-size: clamp(0.5rem, 2.75cqw, 1.05rem);
+}
+
+.word.open {
+    cursor: pointer;
+}
+
+.word:focus-visible {
+    outline: 3px solid #17212b;
+}
+
+.word.marked {
+    border-color: #17212b;
+    background-color: #f3d9a4;
+}
+
+/* The shape at the top says whose it is, along with the color. */
+.kind {
+    position: absolute;
+    top: 7%;
+    left: 6%;
+    font-size: 0.95em;
+    line-height: 1;
+}
+
+/* What only a spymaster can see. */
+.word[data-kind='0'] {
+    border-color: #285f96;
+    background-color: #cfdff0;
+    color: #153a60;
+}
+
+.word[data-kind='1'] {
+    border-color: #c0202f;
+    background-color: #f6d3d6;
+    color: #7a0f1a;
+}
+
+.word[data-kind='x'] {
+    border: 3px dashed #17212b;
+    background-color: #c3ccd3;
+}
+
+/* Words that have been guessed. */
+.word.shown {
+    border-style: solid;
+    font-weight: 600;
+}
+
+.word.shown[data-kind='0'] {
+    background-color: #285f96;
+    color: #fff;
+}
+
+.word.shown[data-kind='1'] {
+    background-color: #c0202f;
+    border-color: #c0202f;
+    color: #fff;
+}
+
+.word.shown[data-kind='-'] {
+    background-color: #b5bfc9;
+    color: #3b4a55;
+    text-decoration: line-through;
+}
+
+.word.shown[data-kind='x'] {
+    background-color: #17212b;
+    color: #fff;
+}
+
+/* Where the rest of the team is pointing. */
+.pointers {
+    position: absolute;
+    right: 3%;
+    bottom: 5%;
+    left: 3%;
+    overflow: hidden;
+    color: #a01824;
+    font-size: 0.72em;
+    font-weight: 600;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+/* ----- Clues ----- */
+
+.dock {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+}
+
+/* Someone else may be holding the device, or there may be no game yet. */
+.board:has(.pass-cover:not([hidden])) ~ .dock {
+    visibility: hidden;
+}
+
+.board:has(#lobby:not([hidden])) ~ .dock {
+    display: none;
+}
+
+.board:has(#lobby:not([hidden])) .words {
+    visibility: hidden;
+}
+
+.summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    color: #2f4f4f;
+}
+
+.tally {
+    flex-shrink: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.clue {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 1.1rem;
+    font-weight: bold;
+    line-height: 1.1;
+    text-align: center;
+}
+
+.guesses {
+    display: block;
+    font-size: 0.72em;
+    font-weight: 600;
+}
+
+#history {
+    flex-shrink: 0;
+    padding: 9px 12px;
+    font-size: 0.85rem;
+}
+
+.give,
+.choose {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 6px;
+    height: 44px;
+}
+
+.give input {
+    box-sizing: border-box;
+    flex: 1;
+    min-width: 0;
+    padding: 0 10px;
+    border: 2px solid #8ea6c4;
+    border-radius: 5px;
+    color: #17212b;
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.give .game-button,
+.choose .game-button {
+    padding: 0 14px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.choose .game-button {
+    flex: 1;
+    max-width: 240px;
+}
+
+.give .game-button,
+#guess:not(:disabled) {
+    background-color: #285f96;
+    color: #fff;
+}
+
+.game-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.hint {
+    min-height: 2.5em;
+    padding: 0;
+    font-size: 0.9rem;
+    line-height: 1.25;
+}
+
+.hint.bad {
+    color: #a01824;
+    font-weight: 600;
+}
+
+/* A list of clues keeps its lines. */
+#popup-message {
+    white-space: pre-line;
+}
+
+/* ----- Making and joining a room ----- */
+
+.game:has(#lobby:not([hidden])) {
+    --controls-height: 200px;
+}
+
+.lobby-start,
+.lobby-wait {
+    max-width: 380px;
+    gap: 9px;
+}
+
+.lobby-code {
+    font-size: 2.25rem;
+}
+
+.lobby-players {
+    gap: 4px;
+}
+
+/* Two long names fit side by side. */
+.lobby-players li {
+    box-sizing: border-box;
+    max-width: calc(50% - 2px);
+    overflow: hidden;
+    padding: 2px 6px;
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (orientation: portrait) and (max-width: 480px) {
+    body {
+        padding: 10px 5px 6px;
+    }
+
+    .game {
+        --controls-height: 330px;
+        gap: 6px;
+    }
+
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -34px 8px 0 0;
+        font-size: 1.7rem;
+        line-height: 1.1;
+    }
+
+    .toolbar {
+        gap: 5px;
+    }
+
+    .game-select,
+    .game .toolbar .game-button {
+        padding: 8px 5px;
+        font-size: 0.78rem;
+    }
+
+    .scores {
+        gap: 3px;
+        min-height: 0;
+    }
+
+    .player {
+        padding: 1px 4px;
+        font-size: 0.72rem;
+    }
+
+    .turn {
+        font-size: 0.9rem;
+    }
+
+    .hint {
+        font-size: 0.8rem;
+    }
+
+    .give input {
+        /* Any smaller and some phones zoom in. */
+        font-size: 1rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        row-gap: 4px;
+        column-gap: 12px;
+        max-width: 840px;
+    }
+
+    .game h1.long-title {
+        margin: -32px 0 0 100px;
+        font-size: 1.2rem;
+        line-height: 1.4;
+    }
+
+    .game > .board {
+        grid-row: 1 / span 7;
+        width: 100%;
+        height: calc(100vh - 20px);
+        height: calc(100dvh - 20px);
+    }
+
+    .toolbar {
+        flex-wrap: nowrap;
+        gap: 4px;
+    }
+
+    .game-select,
+    .game .toolbar .game-button {
+        padding: 6px 3px;
+        font-size: 0.7rem;
+    }
+
+    .scores {
+        gap: 2px;
+        min-height: 0;
+    }
+
+    .player {
+        gap: 2px;
+        padding: 0 3px;
+        font-size: 0.66rem;
+    }
+
+    .player.next::before {
+        display: none;
+    }
+
+    .turn {
+        min-height: 0;
+        font-size: 0.8rem;
+    }
+
+    .dock {
+        gap: 4px;
+    }
+
+    .tally {
+        font-size: 0.75rem;
+    }
+
+    .clue {
+        font-size: 0.95rem;
+    }
+
+    #history {
+        padding: 6px 8px;
+        font-size: 0.7rem;
+    }
+
+    .give,
+    .choose {
+        gap: 4px;
+        height: 36px;
+    }
+
+    .give .game-button,
+    .choose .game-button {
+        padding: 0 6px;
+        font-size: 0.72rem;
+    }
+
+    .hint {
+        min-height: 0;
+        font-size: 0.72rem;
+    }
+
+    .lobby-start,
+    .lobby-wait {
+        gap: 6px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 325px) {
+    .game h1.long-title {
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+}

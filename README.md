@@ -6,14 +6,14 @@ Play it here: https://achey.net/GameHub/
 
 ## Status
 
-All the one and two player games and some multiplayer games are playable. The other games on the index page are "Coming Soon" placeholders.
+All the games on the index page are playable.
 
 ## How it works
 
 - **Client-side.** Games run in the browser, with no accounts. Only playing online against someone else uses a server, described below.
-- **Desktop and mobile.** Every game will be optimized for both, with layouts that fit the screen and support for touch as well as mouse and keyboard.
+- **Desktop and mobile.** Every game works on both, with layouts that fit the screen and support for touch as well as mouse and keyboard.
 - **Static files.** The site is plain files hosted on GitHub Pages.
-- **Native JavaScript, for now.** Games will be written in plain HTML, CSS and JavaScript, with no frameworks and no build step. That may change if a game needs more.
+- **Native JavaScript, for now.** Games are written in plain HTML, CSS and JavaScript, with no frameworks and no build step. That may change if a game needs more.
 
 ## Running locally
 
@@ -27,6 +27,7 @@ Two player and multiplayer games can be played against the computer, on one devi
 - `versus.js` runs the parts every two player game shares: opponents, turns, scores and saving.
 - `party.js` does the same for games with more players, where the host starts each round and people can join or leave.
 - `online.js` connects a page to its room.
+- `dictionary.js` has the words allowed in Crossword Tiles and Word Grid. The service uses it too.
 - To try it locally, run `npx wrangler dev` in `server/`, serve this folder on another port, such as with `python -m http.server 8000`, and open http://localhost:8000. Pages on `localhost` use the local service.
 - To deploy the service, run `npx wrangler deploy` in `server/`.
 

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Grid - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="online.css?v=2">
+    <link rel="stylesheet" href="party.css?v=1">
+    <link rel="stylesheet" href="word-grid.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="online.js?v=3" defer></script>
+    <script src="party.js?v=1" defer></script>
+    <script src="dictionary.js?v=1" defer></script>
+    <script src="word-grid-rules.js?v=1" defer></script>
+    <script src="word-grid.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1 class="long-title">Word Grid</h1>
+        <div class="toolbar">
+            <select class="game-select" id="mode" aria-label="Opponents">
+                <option value="easy">Computer: Easy</option>
+                <option value="hard">Computer: Hard</option>
+                <option value="online">Online</option>
+            </select>
+            <select class="game-select" id="players" aria-label="Players">
+                <option value="1">Just You</option>
+                <option value="2" selected>2 Players</option>
+                <option value="3">3 Players</option>
+                <option value="4">4 Players</option>
+                <option value="5">5 Players</option>
+                <option value="6">6 Players</option>
+            </select>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+            <button type="button" class="game-button" id="leave" hidden>Leave</button>
+            <button type="button" class="game-button" id="rules">Rules</button>
+        </div>
+        <div class="scores" id="scores"></div>
+        <div class="status">
+            <span class="time" id="time" role="timer" aria-label="Time left"></span>
+            <p class="turn" id="turn" role="status"></p>
+        </div>
+        <div class="entry" id="entry">
+            <button type="button" class="game-button" id="clear">Clear</button>
+            <output class="word" id="word" aria-live="polite"></output>
+            <button type="button" class="game-button" id="enter">Enter</button>
+        </div>
+        <div class="board" id="board">
+            <div class="cells" id="cells" role="group" aria-label="Letters"></div>
+            <svg class="trail" id="trail" viewBox="0 0 4 4" aria-hidden="true"><polyline points=""/></svg>
+            <div class="countdown" id="countdown" hidden></div>
+            <div class="report" id="report" tabindex="0" aria-label="Everyone's words" hidden></div>
+            <div id="lobby" hidden></div>
+        </div>
+        <div class="found" id="found" role="group" aria-label="Your words"></div>
+        <p class="hint" id="hint">Drag across touching letters, or tap them and Enter.</p>
+    </main>
+</body>
+</html>

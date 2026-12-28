@@ -1,0 +1,576 @@
+.game {
+    --controls-height: 428px;
+    --board-size: max(220px, min(100%, 540px, 100vh - var(--controls-height)));
+    max-width: 540px;
+    gap: 9px;
+}
+
+@supports (height: 100dvh) {
+    .game {
+        --board-size: max(220px, min(100%, 540px, 100dvh - var(--controls-height)));
+    }
+}
+
+.game-select {
+    min-width: 0;
+    padding: 8px 6px;
+}
+
+.game .toolbar .game-button {
+    padding: 11px 12px;
+    white-space: nowrap;
+}
+
+.scores {
+    flex-wrap: nowrap;
+}
+
+.player {
+    flex: 1;
+    justify-content: space-between;
+    min-width: 0;
+    gap: 5px;
+    padding: 3px 8px;
+}
+
+.turn {
+    min-height: 2.5em;
+    font-size: 1rem;
+    line-height: 1.25;
+}
+
+/* ----- The board ----- */
+
+.board {
+    overflow: hidden;
+    background-color: #2f4f4f;
+}
+
+.window {
+    position: absolute;
+    inset: 3px;
+    overflow: hidden;
+    border-radius: 5px;
+}
+
+/* Made bigger by crossword-tiles.js to place tiles on small screens. */
+.sheet {
+    display: grid;
+    grid-template: repeat(15, minmax(0, 1fr)) / repeat(15, minmax(0, 1fr));
+    width: 100%;
+    height: 100%;
+    background-color: #b0c4de;
+    transform-origin: 0 0;
+    transition: transform 0.2s ease-out;
+    touch-action: none;
+}
+
+.sheet.panning {
+    transition: none;
+}
+
+.square {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    margin: 0.5px;
+    padding: 0;
+    border: none;
+    border-radius: 0.4cqw;
+    background-color: #e4ebf4;
+    color: #2f4f4f;
+    font: inherit;
+    font-size: 2.4cqw;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.square[data-bonus='2l'] {
+    background-color: #bfe3cf;
+}
+
+.square[data-bonus='3l'] {
+    background-color: #2f7359;
+    color: #fff;
+}
+
+.square[data-bonus='2w'] {
+    background-color: #e9b9bd;
+}
+
+.square[data-bonus='3w'] {
+    background-color: #a01824;
+    color: #fff;
+}
+
+.square.start {
+    background-color: #8ea6c4;
+    color: #17212b;
+    font-size: 4cqw;
+}
+
+/* The next letter goes here, in the direction of the arrow. */
+.square.caret {
+    outline: 0.7cqw solid #17212b;
+    outline-offset: -0.7cqw;
+    background-color: #fff;
+    color: #17212b;
+    font-size: 4cqw;
+}
+
+.square.target {
+    outline: 0.9cqw solid #c0202f;
+    outline-offset: -0.5cqw;
+    z-index: 1;
+}
+
+.square:focus-visible {
+    outline: 0.9cqw solid #17212b;
+    outline-offset: -0.5cqw;
+    z-index: 1;
+}
+
+/* ----- Tiles ----- */
+
+.square.tile-on {
+    background-color: #f7e9c8;
+    box-shadow: inset 0 -0.5cqw 0 #cdb583;
+    color: #17212b;
+    font-size: 4.3cqw;
+    font-weight: bold;
+}
+
+.square.latest {
+    background-color: #f3cf83;
+}
+
+.square.mine {
+    box-shadow: inset 0 0 0 0.6cqw #285f96;
+    background-color: #fff;
+}
+
+/* Blanks are worth nothing, so they are ringed and have no number. */
+.square.blank::before {
+    content: '';
+    position: absolute;
+    inset: 12%;
+    border: 0.3cqw solid #c0202f;
+    border-radius: 50%;
+}
+
+.value {
+    position: absolute;
+    right: 6%;
+    bottom: 5%;
+    font-size: 0.42em;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+}
+
+/* Someone else may be holding the device, or there may be no game yet. */
+.board:has(.pass-cover:not([hidden])) ~ .dock {
+    visibility: hidden;
+}
+
+.board:has(#lobby:not([hidden])) ~ .dock {
+    display: none;
+}
+
+.rack-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+}
+
+.rack {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    flex: 1;
+    max-width: 330px;
+    touch-action: none;
+}
+
+.rack-tile {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background-color: #f7e9c8;
+    box-shadow: inset 0 -3px 0 #cdb583, 0 1px 2px rgba(0, 0, 0, 0.4);
+    color: #17212b;
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: bold;
+    line-height: 1;
+    text-transform: uppercase;
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.rack-tile.used {
+    background-color: #dfe5ec;
+    box-shadow: none;
+    color: transparent;
+    cursor: default;
+}
+
+.rack-tile.picked {
+    outline: 3px solid #285f96;
+    transform: translateY(-4px);
+}
+
+.ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 5px;
+    background-color: #f7e9c8;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+    color: #17212b;
+    font-size: 1.6rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+#zoom {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    padding: 0;
+}
+
+#zoom svg {
+    width: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+
+#zoom[aria-pressed='true'] .plus {
+    display: none;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 5px;
+    width: 100%;
+    height: 42px;
+}
+
+.actions .game-button {
+    flex: 1;
+    max-width: 110px;
+    padding: 0 4px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.actions .game-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+#play:not(:disabled) {
+    background-color: #285f96;
+    color: #fff;
+}
+
+.bag {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 48px;
+    color: #2f4f4f;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.hint {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.5em;
+    padding: 0;
+    font-size: 0.9rem;
+    line-height: 1.25;
+}
+
+.hint:empty {
+    display: none;
+}
+
+.hint.bad {
+    color: #a01824;
+    font-weight: 600;
+}
+
+/* ----- Choosing a letter for a blank ----- */
+
+.chooser {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2.5cqw;
+    background-color: rgba(228, 235, 244, 0.97);
+    color: #2f4f4f;
+    font-weight: 600;
+}
+
+.chooser p {
+    margin: 0;
+}
+
+.letters {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1.2cqw;
+    width: 90%;
+}
+
+.letters button {
+    height: 12cqw;
+    border: none;
+    border-radius: 5px;
+    background-color: #f7e9c8;
+    box-shadow: inset 0 -2px 0 #cdb583;
+    color: #17212b;
+    font: inherit;
+    font-size: 6cqw;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.chooser .game-button {
+    padding: 8px 20px;
+}
+
+/* ----- Making and joining a room ----- */
+
+.game:has(#lobby:not([hidden])) {
+    --controls-height: 220px;
+}
+
+.lobby-wait {
+    gap: clamp(6px, 3cqw, 16px);
+}
+
+.lobby-code {
+    font-size: 2.25rem;
+}
+
+.lobby-players {
+    gap: 4px;
+}
+
+/* Two long names fit side by side. */
+.lobby-players li {
+    box-sizing: border-box;
+    max-width: calc(50% - 2px);
+    overflow: hidden;
+    padding: 2px 6px;
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (orientation: portrait) and (max-width: 480px) {
+    body {
+        padding: 10px 5px 6px;
+    }
+
+    .game {
+        --controls-height: 314px;
+        gap: 6px;
+    }
+
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -34px 8px 0 0;
+        font-size: 1.4rem;
+        line-height: 1.3;
+    }
+
+    .toolbar {
+        gap: 5px;
+    }
+
+    .game-select,
+    .game .toolbar .game-button {
+        padding: 8px 4px;
+        font-size: 0.75rem;
+    }
+
+    .scores {
+        gap: 4px;
+        min-height: 0;
+    }
+
+    .player {
+        padding: 1px 5px;
+        font-size: 0.75rem;
+    }
+
+    .turn {
+        font-size: 0.9rem;
+    }
+
+    .hint {
+        font-size: 0.8rem;
+    }
+
+    .dock {
+        gap: 5px;
+    }
+
+    .actions {
+        height: 38px;
+    }
+
+    .actions .game-button {
+        font-size: 0.75rem;
+    }
+
+    #zoom {
+        width: 38px;
+    }
+}
+
+@media (orientation: portrait) and (max-width: 350px) {
+    .game h1.long-title {
+        font-size: 1.15rem;
+        line-height: 1.6;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        max-width: 760px;
+        row-gap: 5px;
+        column-gap: 14px;
+    }
+
+    .game h1.long-title {
+        margin: -32px 0 0 105px;
+        font-size: 1.15rem;
+        line-height: 1.5;
+    }
+
+    .game > .board {
+        grid-row: 1 / span 6;
+    }
+
+    .toolbar {
+        flex-wrap: nowrap;
+        gap: 4px;
+    }
+
+    .game-select,
+    .game .toolbar .game-button {
+        padding: 6px 3px;
+        font-size: 0.68rem;
+    }
+
+    .scores {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        min-height: 0;
+    }
+
+    .player {
+        padding: 0 5px;
+        font-size: 0.72rem;
+    }
+
+    .turn {
+        font-size: 0.8rem;
+    }
+
+    .hint {
+        font-size: 0.72rem;
+    }
+
+    .dock {
+        gap: 5px;
+    }
+
+    .rack {
+        gap: 3px;
+    }
+
+    #zoom {
+        width: 32px;
+    }
+
+    .actions {
+        gap: 3px;
+        height: 34px;
+    }
+
+    .actions .game-button {
+        padding: 0 2px;
+        font-size: 0.65rem;
+    }
+
+    .bag {
+        min-width: 38px;
+        font-size: 0.68rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 325px) {
+    .game h1.long-title {
+        margin-left: 100px;
+        font-size: 0.95rem;
+        line-height: 1.8;
+    }
+
+    .rack-tile {
+        font-size: 1.1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet {
+        transition: none;
+    }
+}

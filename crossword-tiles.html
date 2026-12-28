@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crossword Tiles - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="online.css?v=2">
+    <link rel="stylesheet" href="party.css?v=1">
+    <link rel="stylesheet" href="crossword-tiles.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="online.js?v=3" defer></script>
+    <script src="party.js?v=1" defer></script>
+    <script src="dictionary.js?v=1" defer></script>
+    <script src="crossword-tiles-rules.js?v=1" defer></script>
+    <script src="crossword-tiles.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1 class="long-title">Crossword Tiles</h1>
+        <div class="toolbar">
+            <select class="game-select" id="mode" aria-label="Opponents">
+                <option value="easy">Computer: Easy</option>
+                <option value="hard">Computer: Hard</option>
+                <option value="local">Same Device</option>
+                <option value="online">Online</option>
+            </select>
+            <select class="game-select" id="players" aria-label="Players">
+                <option value="2">2 Players</option>
+                <option value="3">3 Players</option>
+                <option value="4">4 Players</option>
+            </select>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+            <button type="button" class="game-button" id="leave" hidden>Leave</button>
+            <button type="button" class="game-button" id="rules">Rules</button>
+        </div>
+        <div class="scores" id="scores"></div>
+        <p class="turn" id="turn" role="status"></p>
+        <div class="board" id="board">
+            <div class="window" id="window">
+                <div class="sheet" id="sheet" role="grid" aria-label="Board"></div>
+            </div>
+            <div class="chooser" id="chooser" role="dialog" aria-label="Letter for the blank tile" hidden>
+                <p>Which letter is the blank?</p>
+                <div class="letters" id="letters"></div>
+                <button type="button" class="game-button" id="choose-cancel">Cancel</button>
+            </div>
+            <div id="lobby" hidden></div>
+        </div>
+        <div class="dock" id="dock">
+            <p class="hint" id="hint" role="status"></p>
+            <div class="rack-row">
+                <div class="rack" id="rack" role="group" aria-label="Your tiles"></div>
+                <button type="button" class="game-button" id="zoom" aria-pressed="false" aria-label="Zoom in">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15L21 21M7 10H13"/><path class="plus" d="M10 7V13"/></svg>
+                </button>
+            </div>
+            <div class="actions">
+                <button type="button" class="game-button" id="play">Play</button>
+                <button type="button" class="game-button" id="shuffle">Shuffle</button>
+                <button type="button" class="game-button" id="swap">Swap</button>
+                <button type="button" class="game-button" id="pass">Pass</button>
+                <div class="bag" id="bag"></div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

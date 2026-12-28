@@ -6,6 +6,7 @@ import '../../checkers-rules.js';
 import '../../chess-rules.js';
 import '../../corner-blocks-rules.js';
 import '../../crazy-eights-rules.js';
+import '../../crossword-tiles-rules.js';
 import '../../dominoes-rules.js';
 import '../../four-in-a-row-rules.js';
 import '../../go-rules.js';
@@ -18,6 +19,8 @@ import '../../sea-battle-rules.js';
 import '../../snake-arena-rules.js';
 import '../../tic-tac-toe-rules.js';
 import '../../trios-rules.js';
+import '../../word-grid-rules.js';
+import '../../word-spies-rules.js';
 import '../../yacht-dice-rules.js';
 
 // Players are numbered by seat, from 0. States are plain JSON and are never
@@ -57,6 +60,7 @@ export const games = {
     chess: globalThis.ChessRules,
     'corner-blocks': globalThis.CornerBlocksRules,
     'crazy-eights': globalThis.CrazyEightsRules,
+    'crossword-tiles': globalThis.CrosswordTilesRules,
     dominoes: globalThis.DominoesRules,
     'four-in-a-row': globalThis.FourInARowRules,
     go: globalThis.GoRules,
@@ -69,5 +73,7 @@ export const games = {
     'snake-arena': globalThis.SnakeArenaRules,
     'tic-tac-toe': globalThis.TicTacToeRules,
     trios: globalThis.TriosRules,
+    'word-grid': globalThis.WordGridRules,
+    'word-spies': globalThis.WordSpiesRules,
     'yacht-dice': globalThis.YachtDiceRules,
 };
