@@ -23,6 +23,11 @@
     cursor: pointer;
 }
 
+.tile[hidden],
+.games[hidden] {
+    display: none;
+}
+
 .tile:hover {
     background-color: #9fb8d9;
 }
@@ -63,27 +68,139 @@
     }
 }
 
-@media screen and (max-width: 767px) {
+/* Finding a game. This stays at the top of the screen. */
+.finder {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 10px 0;
+    padding: 8px 0;
+    background: #fff;
+}
+
+#search {
+    box-sizing: border-box;
+    flex: 1 1 160px;
+    max-width: 320px;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 2px solid #8fa8c8;
+    border-radius: 5px;
+    background: #fff;
+    color: #252525;
+    font: inherit;
+    font-size: 1rem;
+}
+
+.jumps {
+    display: flex;
+    gap: 6px;
+}
+
+.jump {
+    padding: 11px 14px;
+    border-radius: 5px;
+    background: #e4ebf5;
+    color: #2f4f4f;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.jump[aria-current] {
+    background: #2f4f4f;
+    color: #fff;
+}
+
+.games {
+    scroll-margin-top: 70px;
+}
+
+#no-games {
+    margin: 40px 0;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+/* On phones, small tiles so that many games show at once. */
+@media (max-width: 767px), (max-height: 480px) {
     body {
-        padding-right: 80px;
-        padding-left: 80px;
+        padding: 10px;
     }
+
+    h1 {
+        font-size: 2.5rem;
+        line-height: 1.1;
+    }
+
+    .finder {
+        margin: 4px 0;
+        padding: 6px 0;
+    }
+
+    .section-header {
+        margin: 10px 0 8px;
+        font-size: 1.5rem;
+        font-weight: 400;
+    }
+
+    .container {
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 8px;
+        padding: 0;
+    }
+
     .tile {
+        display: block;
+        min-height: 0;
+        margin: 0;
+        padding: 6px 4px;
+        border-radius: 5px;
+    }
+
+    .tile .inner {
+        display: block;
+    }
+
+    .tile .image {
+        margin: 0;
+    }
+
+    .tile img {
+        box-sizing: border-box;
         width: 100%;
-        min-height: 200px;
+        max-width: 96px;
+        height: 64px;
+        border-width: 1px;
+    }
+
+    .tile h3 {
+        margin: 0;
+        padding: 4px 0 0;
+        font-size: 0.85rem;
+        line-height: 1.2;
     }
 }
 
-@media screen and (max-width: 600px) {
-    body {
-        padding-right: 40px;
-        padding-left: 40px;
+@media (max-width: 560px) {
+    #search,
+    .jumps {
+        flex: 1 0 100%;
+        max-width: none;
     }
-}
 
-@media screen and (max-width: 480px) {
-    body {
-        padding-right: 15px;
-        padding-left: 15px;
+    .jump {
+        flex: 1 1 auto;
+        padding: 9px 4px;
+        text-align: center;
+    }
+
+    .games {
+        scroll-margin-top: 112px;
     }
 }

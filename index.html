@@ -5,12 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Game Hub</title>
     <link rel="stylesheet" href="style.css?v=2">
-    <link rel="stylesheet" href="index.css?v=2">
+    <link rel="stylesheet" href="index.css?v=3">
+    <script src="index.js?v=1" defer></script>
 </head>
 <body>
     <h1>Game Hub</h1>
+    <form class="finder" role="search">
+        <input type="search" id="search" placeholder="Find a game" aria-label="Find a game"
+            autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <nav class="jumps" aria-label="Kinds of games">
+            <a class="jump" href="#one-player">1 Player</a>
+            <a class="jump" href="#two-player">2 Players</a>
+            <a class="jump" href="#multiplayer">Multiplayer</a>
+        </nav>
+    </form>
+    <p id="no-games" role="status" hidden>No games found.</p>
     <!-- Tile template:
-        <a href="game.html" class="tile">
+        <a href="game.html" class="tile" data-kind="more words to find it by">
             <div class="inner">
                 <div class="image">
                     <img src="images/game.png" alt="Game">
@@ -19,313 +30,321 @@
             </div>
         </a>
     -->
-    <div class="section-header">One Player Games</div>
-    <div class="container">
-        <a href="2048.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/2048.svg" alt="2048">
+    <section class="games" id="one-player">
+        <h2 class="section-header">One Player Games</h2>
+        <div class="container">
+            <a href="2048.html" class="tile" data-kind="puzzle numbers">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/2048.svg" alt="2048">
+                    </div>
+                    <h3>2048</h3>
                 </div>
-                <h3>2048</h3>
-            </div>
-        </a>
-        <a href="brick-breaker.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/brick-breaker.svg" alt="Brick Breaker">
+            </a>
+            <a href="brick-breaker.html" class="tile" data-kind="arcade ball">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/brick-breaker.svg" alt="Brick Breaker">
+                    </div>
+                    <h3>Brick Breaker</h3>
                 </div>
-                <h3>Brick Breaker</h3>
-            </div>
-        </a>
-        <a href="color-connect.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/color-connect.svg" alt="Color Connect">
+            </a>
+            <a href="color-connect.html" class="tile" data-kind="puzzle">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/color-connect.svg" alt="Color Connect">
+                    </div>
+                    <h3>Color Connect</h3>
                 </div>
-                <h3>Color Connect</h3>
-            </div>
-        </a>
-        <a href="daily-word-guess.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/daily-word-guess.svg" alt="Daily Word Guess">
+            </a>
+            <a href="daily-word-guess.html" class="tile" data-kind="words puzzle">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/daily-word-guess.svg" alt="Daily Word Guess">
+                    </div>
+                    <h3>Daily Word Guess</h3>
                 </div>
-                <h3>Daily Word Guess</h3>
-            </div>
-        </a>
-        <a href="falling-blocks.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/falling-blocks.svg" alt="Falling Blocks">
+            </a>
+            <a href="falling-blocks.html" class="tile" data-kind="arcade puzzle">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/falling-blocks.svg" alt="Falling Blocks">
+                    </div>
+                    <h3>Falling Blocks</h3>
                 </div>
-                <h3>Falling Blocks</h3>
-            </div>
-        </a>
-        <a href="freecell.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/freecell.svg" alt="FreeCell">
+            </a>
+            <a href="freecell.html" class="tile" data-kind="cards solitaire">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/freecell.svg" alt="FreeCell">
+                    </div>
+                    <h3>FreeCell</h3>
                 </div>
-                <h3>FreeCell</h3>
-            </div>
-        </a>
-        <a href="match-three.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/match-three.svg" alt="Match Three">
+            </a>
+            <a href="match-three.html" class="tile" data-kind="puzzle">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/match-three.svg" alt="Match Three">
+                    </div>
+                    <h3>Match Three</h3>
                 </div>
-                <h3>Match Three</h3>
-            </div>
-        </a>
-        <a href="matching-pairs.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/matching-pairs.svg" alt="Matching Pairs">
+            </a>
+            <a href="matching-pairs.html" class="tile" data-kind="cards memory">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/matching-pairs.svg" alt="Matching Pairs">
+                    </div>
+                    <h3>Matching Pairs</h3>
                 </div>
-                <h3>Matching Pairs</h3>
-            </div>
-        </a>
-        <a href="minesweeper.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/minesweeper.svg" alt="Minesweeper">
+            </a>
+            <a href="minesweeper.html" class="tile" data-kind="puzzle mines">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/minesweeper.svg" alt="Minesweeper">
+                    </div>
+                    <h3>Minesweeper</h3>
                 </div>
-                <h3>Minesweeper</h3>
-            </div>
-        </a>
-        <a href="pyramid-solitaire.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/pyramid-solitaire.svg" alt="Pyramid Solitaire">
+            </a>
+            <a href="pyramid-solitaire.html" class="tile" data-kind="cards">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/pyramid-solitaire.svg" alt="Pyramid Solitaire">
+                    </div>
+                    <h3>Pyramid Solitaire</h3>
                 </div>
-                <h3>Pyramid Solitaire</h3>
-            </div>
-        </a>
-        <a href="sliding-numbers.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/sliding-numbers.svg" alt="Sliding Numbers">
+            </a>
+            <a href="sliding-numbers.html" class="tile" data-kind="puzzle">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/sliding-numbers.svg" alt="Sliding Numbers">
+                    </div>
+                    <h3>Sliding Numbers</h3>
                 </div>
-                <h3>Sliding Numbers</h3>
-            </div>
-        </a>
-        <a href="snake.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/snake.svg" alt="Snake">
+            </a>
+            <a href="snake.html" class="tile" data-kind="arcade">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/snake.svg" alt="Snake">
+                    </div>
+                    <h3>Snake</h3>
                 </div>
-                <h3>Snake</h3>
-            </div>
-        </a>
-        <a href="solitaire.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/solitaire.svg" alt="Solitaire (Klondike)">
+            </a>
+            <a href="solitaire.html" class="tile" data-kind="cards">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/solitaire.svg" alt="Solitaire (Klondike)">
+                    </div>
+                    <h3>Solitaire (Klondike)</h3>
                 </div>
-                <h3>Solitaire (Klondike)</h3>
-            </div>
-        </a>
-        <a href="spider-solitaire.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/spider-solitaire.svg" alt="Spider Solitaire">
+            </a>
+            <a href="spider-solitaire.html" class="tile" data-kind="cards">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/spider-solitaire.svg" alt="Spider Solitaire">
+                    </div>
+                    <h3>Spider Solitaire</h3>
                 </div>
-                <h3>Spider Solitaire</h3>
-            </div>
-        </a>
-        <a href="sudoku.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/sudoku.svg" alt="Sudoku">
+            </a>
+            <a href="sudoku.html" class="tile" data-kind="puzzle numbers">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/sudoku.svg" alt="Sudoku">
+                    </div>
+                    <h3>Sudoku</h3>
                 </div>
-                <h3>Sudoku</h3>
-            </div>
-        </a>
-        <a href="tripeaks-solitaire.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/tripeaks-solitaire.svg" alt="TriPeaks Solitaire">
+            </a>
+            <a href="tripeaks-solitaire.html" class="tile" data-kind="cards">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/tripeaks-solitaire.svg" alt="TriPeaks Solitaire">
+                    </div>
+                    <h3>TriPeaks Solitaire</h3>
                 </div>
-                <h3>TriPeaks Solitaire</h3>
-            </div>
-        </a>
-    </div>
-    <div class="section-header">Two Player Games</div>
-    <div class="container">
-        <a href="backgammon.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/backgammon.svg" alt="Backgammon">
+            </a>
+        </div>
+    </section>
+    <section class="games" id="two-player">
+        <h2 class="section-header">Two Player Games</h2>
+        <div class="container">
+            <a href="backgammon.html" class="tile" data-kind="board dice">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/backgammon.svg" alt="Backgammon">
+                    </div>
+                    <h3>Backgammon</h3>
                 </div>
-                <h3>Backgammon</h3>
-            </div>
-        </a>
-        <a href="checkers.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/checkers.svg" alt="Checkers">
+            </a>
+            <a href="checkers.html" class="tile" data-kind="board draughts">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/checkers.svg" alt="Checkers">
+                    </div>
+                    <h3>Checkers</h3>
                 </div>
-                <h3>Checkers</h3>
-            </div>
-        </a>
-        <a href="chess.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/chess.svg" alt="Chess">
+            </a>
+            <a href="chess.html" class="tile" data-kind="board 960">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/chess.svg" alt="Chess">
+                    </div>
+                    <h3>Chess</h3>
                 </div>
-                <h3>Chess</h3>
-            </div>
-        </a>
-        <a href="four-in-a-row.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/four-in-a-row.svg" alt="Four in a Row">
+            </a>
+            <a href="four-in-a-row.html" class="tile" data-kind="board connect">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/four-in-a-row.svg" alt="Four in a Row">
+                    </div>
+                    <h3>Four in a Row</h3>
                 </div>
-                <h3>Four in a Row</h3>
-            </div>
-        </a>
-        <a href="go.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/go.svg" alt="Go">
+            </a>
+            <a href="go.html" class="tile" data-kind="board">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/go.svg" alt="Go">
+                    </div>
+                    <h3>Go</h3>
                 </div>
-                <h3>Go</h3>
-            </div>
-        </a>
-        <a href="reversi.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/reversi.svg" alt="Reversi">
+            </a>
+            <a href="reversi.html" class="tile" data-kind="board">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/reversi.svg" alt="Reversi">
+                    </div>
+                    <h3>Reversi</h3>
                 </div>
-                <h3>Reversi</h3>
-            </div>
-        </a>
-        <a href="sea-battle.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/sea-battle.svg" alt="Sea Battle">
+            </a>
+            <a href="sea-battle.html" class="tile" data-kind="board ships">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/sea-battle.svg" alt="Sea Battle">
+                    </div>
+                    <h3>Sea Battle</h3>
                 </div>
-                <h3>Sea Battle</h3>
-            </div>
-        </a>
-        <a href="tic-tac-toe.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/tic-tac-toe.svg" alt="Tic-Tac-Toe">
+            </a>
+            <a href="tic-tac-toe.html" class="tile" data-kind="board noughts crosses">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/tic-tac-toe.svg" alt="Tic-Tac-Toe">
+                    </div>
+                    <h3>Tic-Tac-Toe</h3>
                 </div>
-                <h3>Tic-Tac-Toe</h3>
-            </div>
-        </a>
-    </div>
-    <div class="section-header">Multiplayer Games</div>
-    <div class="container">
-        <a href="corner-blocks.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/corner-blocks.svg" alt="Corner Blocks">
+            </a>
+        </div>
+    </section>
+    <section class="games" id="multiplayer">
+        <h2 class="section-header">Multiplayer Games</h2>
+        <div class="container">
+            <a href="corner-blocks.html" class="tile" data-kind="board">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/corner-blocks.svg" alt="Corner Blocks">
+                    </div>
+                    <h3>Corner Blocks</h3>
                 </div>
-                <h3>Corner Blocks</h3>
-            </div>
-        </a>
-        <a href="crazy-eights.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/crazy-eights.svg" alt="Crazy Eights">
+            </a>
+            <a href="crazy-eights.html" class="tile" data-kind="cards">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/crazy-eights.svg" alt="Crazy Eights">
+                    </div>
+                    <h3>Crazy Eights</h3>
                 </div>
-                <h3>Crazy Eights</h3>
-            </div>
-        </a>
-        <a href="crossword-tiles.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/crossword-tiles.svg" alt="Crossword Tiles">
+            </a>
+            <a href="crossword-tiles.html" class="tile" data-kind="words board">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/crossword-tiles.svg" alt="Crossword Tiles">
+                    </div>
+                    <h3>Crossword Tiles</h3>
                 </div>
-                <h3>Crossword Tiles</h3>
-            </div>
-        </a>
-        <a href="dominoes.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/dominoes.svg" alt="Dominoes">
+            </a>
+            <a href="dominoes.html" class="tile" data-kind="tiles">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/dominoes.svg" alt="Dominoes">
+                    </div>
+                    <h3>Dominoes</h3>
                 </div>
-                <h3>Dominoes</h3>
-            </div>
-        </a>
-        <a href="liars-dice.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/liars-dice.svg" alt="Liar's Dice">
+            </a>
+            <a href="liars-dice.html" class="tile" data-kind="dice">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/liars-dice.svg" alt="Liar's Dice">
+                    </div>
+                    <h3>Liar's Dice</h3>
                 </div>
-                <h3>Liar's Dice</h3>
-            </div>
-        </a>
-        <a href="light-trails.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/light-trails.svg" alt="Light Trails">
+            </a>
+            <a href="light-trails.html" class="tile" data-kind="arcade">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/light-trails.svg" alt="Light Trails">
+                    </div>
+                    <h3>Light Trails</h3>
                 </div>
-                <h3>Light Trails</h3>
-            </div>
-        </a>
-        <a href="path-tiles.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/path-tiles.svg" alt="Path Tiles">
+            </a>
+            <a href="path-tiles.html" class="tile" data-kind="board">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/path-tiles.svg" alt="Path Tiles">
+                    </div>
+                    <h3>Path Tiles</h3>
                 </div>
-                <h3>Path Tiles</h3>
-            </div>
-        </a>
-        <a href="poker.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/poker.svg" alt="Poker">
+            </a>
+            <a href="poker.html" class="tile" data-kind="cards">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/poker.svg" alt="Poker">
+                    </div>
+                    <h3>Poker</h3>
                 </div>
-                <h3>Poker</h3>
-            </div>
-        </a>
-        <a href="snake-arena.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/snake-arena.svg" alt="Snake">
+            </a>
+            <a href="snake-arena.html" class="tile" data-kind="arcade">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/snake-arena.svg" alt="Snake">
+                    </div>
+                    <h3>Snake</h3>
                 </div>
-                <h3>Snake</h3>
-            </div>
-        </a>
-        <a href="trios.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/trios.svg" alt="Trios">
+            </a>
+            <a href="trios.html" class="tile" data-kind="cards">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/trios.svg" alt="Trios">
+                    </div>
+                    <h3>Trios</h3>
                 </div>
-                <h3>Trios</h3>
-            </div>
-        </a>
-        <a href="word-grid.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/word-grid.svg" alt="Word Grid">
+            </a>
+            <a href="word-grid.html" class="tile" data-kind="words">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/word-grid.svg" alt="Word Grid">
+                    </div>
+                    <h3>Word Grid</h3>
                 </div>
-                <h3>Word Grid</h3>
-            </div>
-        </a>
-        <a href="word-spies.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/word-spies.svg" alt="Word Spies">
+            </a>
+            <a href="word-spies.html" class="tile" data-kind="words">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/word-spies.svg" alt="Word Spies">
+                    </div>
+                    <h3>Word Spies</h3>
                 </div>
-                <h3>Word Spies</h3>
-            </div>
-        </a>
-        <a href="yacht-dice.html" class="tile">
-            <div class="inner">
-                <div class="image">
-                    <img src="images/yacht-dice.svg" alt="Yacht Dice">
+            </a>
+            <a href="yacht-dice.html" class="tile" data-kind="dice">
+                <div class="inner">
+                    <div class="image">
+                        <img src="images/yacht-dice.svg" alt="Yacht Dice">
+                    </div>
+                    <h3>Yacht Dice</h3>
                 </div>
-                <h3>Yacht Dice</h3>
-            </div>
-        </a>
-    </div>
-    <div class="section-header">Coding Games</div>
-    <div class="container">
-    </div>
+            </a>
+        </div>
+    </section>
+    <section class="games" id="coding">
+        <h2 class="section-header">Coding Games</h2>
+        <div class="container">
+        </div>
+    </section>
 </body>
 </html>
