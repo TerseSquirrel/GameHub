@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sliding Numbers - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="sliding-numbers.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="sliding-numbers.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1 class="long-title">Sliding Numbers</h1>
+        <div class="toolbar">
+            <div class="score-box">
+                <span class="score-label">Moves</span>
+                <span class="score-value" id="moves">0</span>
+            </div>
+            <div class="score-box">
+                <span class="score-label">Time</span>
+                <span class="score-value" id="time">0:00</span>
+            </div>
+            <div class="score-box" title="Fewest moves">
+                <span class="score-label">Best</span>
+                <span class="score-value" id="best">-</span>
+            </div>
+        </div>
+        <div class="toolbar">
+            <select class="game-select" id="level" aria-label="Board size">
+                <option value="3">3 × 3</option>
+                <option value="4">4 × 4</option>
+                <option value="5">5 × 5</option>
+            </select>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+        </div>
+        <div class="board" id="board" role="group" aria-label="Sliding Numbers board">
+            <div class="tiles" id="tiles"></div>
+        </div>
+        <p class="hint">Put the numbers in order. Tap a tile in line with the gap, or use the arrow keys.</p>
+    </main>
+</body>
+</html>

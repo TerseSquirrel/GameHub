@@ -6,7 +6,7 @@ Play it here: https://achey.net/GameHub/
 
 ## Status
 
-The project is just getting started. 2048 is playable. The other games on the index page are "Coming Soon" placeholders.
+The project is just getting started. 2048, Matching Pairs and Sliding Numbers are playable. The other games on the index page are "Coming Soon" placeholders.
 
 ## How it works
 

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
+    <rect width="200" height="150" fill="#f0f0f0"/>
+    <rect x="35" y="10" width="130" height="130" rx="8" fill="#8ea6c4"/>
+    <g font-family="Segoe UI, Tahoma, Verdana, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#2f4f4f">
+        <rect x="41" y="16" width="38" height="38" rx="4" fill="#bfe3cf"/>
+        <text x="60" y="44">1</text>
+        <rect x="81" y="16" width="38" height="38" rx="4" fill="#bfe3cf"/>
+        <text x="100" y="44">2</text>
+        <rect x="121" y="16" width="38" height="38" rx="4" fill="#bfe3cf"/>
+        <text x="140" y="44">3</text>
+        <rect x="41" y="56" width="38" height="38" rx="4" fill="#bfe3cf"/>
+        <text x="60" y="84">4</text>
+        <rect x="81" y="56" width="38" height="38" rx="4" fill="#bfe3cf"/>
+        <text x="100" y="84">5</text>
+        <rect x="121" y="56" width="38" height="38" rx="4" fill="#bfe3cf"/>
+        <text x="140" y="84">6</text>
+        <rect x="41" y="96" width="38" height="38" rx="4" fill="#bfe3cf"/>
+        <text x="60" y="124">7</text>
+        <rect x="121" y="96" width="38" height="38" rx="4" fill="#f1f5fa"/>
+        <text x="140" y="124">8</text>
+    </g>
+</svg>

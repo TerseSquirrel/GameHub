@@ -1,0 +1,23 @@
+.game {
+    --controls-height: 335px;
+}
+
+.board {
+    touch-action: none;
+}
+
+.tile {
+    cursor: pointer;
+}
+
+.tile-face {
+    background-color: #f1f5fa;
+    color: #2f4f4f;
+    font-size: calc(44cqw / var(--size));
+    transition: background-color 0.2s;
+}
+
+/* Tiles that are where they belong. */
+.tile.placed .tile-face {
+    background-color: #bfe3cf;
+}

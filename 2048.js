@@ -4,9 +4,8 @@
     const SIZE = 4;
     const WIN_VALUE = 2048;
     const SLIDE_MS = 120;
-    const OVERLAY_DELAY_MS = 500;
+    const POPUP_DELAY_MS = 500;
     const SWIPE_THRESHOLD = 24;
-    const STORAGE_KEY = 'gamehub.2048';
 
     const KEYS = {
         ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
@@ -18,11 +17,6 @@
     const tilesEl = document.getElementById('tiles');
     const scoreEl = document.getElementById('score');
     const bestEl = document.getElementById('best');
-    const overlayEl = document.getElementById('overlay');
-    const overlayTitleEl = document.getElementById('overlay-title');
-    const overlayMessageEl = document.getElementById('overlay-message');
-    const keepPlayingEl = document.getElementById('keep-playing');
-    const overlayNewGameEl = document.getElementById('overlay-new-game');
 
     // Row-major array of SIZE * SIZE entries, each null or { value, el }.
     let grid = [];
@@ -34,7 +28,6 @@
     // Finishes the merges of the move being animated.
     let finishSlide = null;
     let slideTimer = 0;
-    let overlayTimer = 0;
 
     // ----- Rules -----
 
@@ -109,7 +102,7 @@
     }
 
     function move(direction) {
-        if (over || overlayEl.classList.contains('visible')) {
+        if (over || GameHub.isPopupOpen()) {
             return;
         }
         settle();
@@ -144,7 +137,7 @@
         save();
 
         if (over || justWon) {
-            overlayTimer = setTimeout(showOverlay, OVERLAY_DELAY_MS);
+            showResult(POPUP_DELAY_MS);
         }
     }
 
@@ -189,41 +182,27 @@
         bestEl.textContent = best;
     }
 
-    function showOverlay() {
-        overlayTitleEl.textContent = over ? 'Game Over' : 'Congratulations!';
-        overlayTitleEl.classList.toggle('lose', over);
-        overlayTitleEl.classList.toggle('win', !over);
-        overlayMessageEl.textContent = over
-            ? `No moves left. You scored ${score}.`
-            : `You reached ${WIN_VALUE}! Continue this game or start a new one?`;
-        keepPlayingEl.hidden = over;
-        overlayEl.classList.add('visible');
-        (over ? overlayNewGameEl : keepPlayingEl).focus();
-    }
-
-    function hideOverlay() {
-        clearTimeout(overlayTimer);
-        overlayEl.classList.remove('visible');
-        document.activeElement.blur();
+    function showResult(delay) {
+        const newGameButton = { label: 'New Game', onClick: newGame };
+        GameHub.showPopup(over ? {
+            title: 'Game Over',
+            message: `No moves left. You scored ${score}.`,
+            lost: true,
+            buttons: [newGameButton],
+            delay,
+        } : {
+            title: 'Congratulations!',
+            message: `You reached ${WIN_VALUE}! Continue this game or start a new one?`,
+            buttons: [{ label: 'Continue' }, newGameButton],
+            delay,
+        });
     }
 
     // ----- Saving -----
 
     function save() {
         const cells = grid.map((tile) => (tile ? tile.value : 0));
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ cells, score, best, won }));
-        } catch {
-            // Storage can be blocked or full. The game still works without it.
-        }
-    }
-
-    function load() {
-        try {
-            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-        } catch {
-            return {};
-        }
+        GameHub.save('2048', { cells, score, best, won });
     }
 
     function isValidBoard(cells) {
@@ -237,7 +216,7 @@
     // ----- Setup -----
 
     function newGame() {
-        hideOverlay();
+        GameHub.hidePopup();
         clearTimeout(slideTimer);
         finishSlide = null;
         tilesEl.replaceChildren();
@@ -258,7 +237,7 @@
             cellsEl.append(cell);
         }
 
-        const saved = load();
+        const saved = GameHub.load('2048');
         best = Number.isInteger(saved.best) ? saved.best : 0;
         if (!isValidBoard(saved.cells)) {
             newGame();
@@ -270,16 +249,12 @@
         over = !canMove();
         updateScore();
         if (over) {
-            showOverlay();
+            showResult(0);
         }
     }
 
     document.addEventListener('keydown', (event) => {
         if (event.ctrlKey || event.altKey || event.metaKey) {
-            return;
-        }
-        if (event.key === 'Escape' && overlayEl.classList.contains('visible')) {
-            hideOverlay();
             return;
         }
         const direction = KEYS[event.code];
@@ -325,13 +300,6 @@
     }
 
     document.getElementById('new-game').addEventListener('click', newGame);
-    overlayNewGameEl.addEventListener('click', newGame);
-    keepPlayingEl.addEventListener('click', hideOverlay);
-    overlayEl.addEventListener('click', (event) => {
-        if (event.target === overlayEl) {
-            hideOverlay();
-        }
-    });
 
     start();
 })();

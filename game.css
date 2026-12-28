@@ -1,0 +1,220 @@
+/* Layout and controls shared by every game page. */
+body {
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.game {
+    /* Height used by everything except the board. Pages can override it. */
+    --controls-height: 270px;
+    /* Fit the width, and leave room above and below the board on short screens. */
+    --board-size: max(220px, min(100%, 500px, 100vh - var(--controls-height)));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+@supports (height: 100dvh) {
+    .game {
+        --board-size: max(220px, min(100%, 500px, 100dvh - var(--controls-height)));
+    }
+}
+
+.back-link {
+    align-self: flex-start;
+    padding: 6px 4px;
+    color: #2f4f4f;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* Short titles sit beside the back link, long ones go below it. */
+.game h1 {
+    margin-top: -36px;
+    line-height: 1;
+}
+
+.game h1.long-title {
+    margin-top: -6px;
+    font-size: clamp(1.75rem, 8vw, 3rem);
+    white-space: nowrap;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+}
+
+.score-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 76px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    background-color: #2f4f4f;
+    color: #fff;
+    text-align: center;
+}
+
+.score-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.score-value {
+    font-size: 1.25rem;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.toolbar .game-button {
+    padding: 12px 16px;
+}
+
+.game-button {
+    touch-action: manipulation;
+}
+
+.game-select {
+    padding: 8px 12px;
+    border: 2px solid #b0c4de;
+    border-radius: 5px;
+    background-color: #fff;
+    color: #2f4f4f;
+    font: inherit;
+    font-weight: bold;
+}
+
+.board {
+    container-type: inline-size;
+    position: relative;
+    flex-shrink: 0;
+    width: var(--board-size);
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background-color: #8ea6c4;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Sliding tiles, placed by --row and --col on a --size by --size board. */
+.tiles {
+    --gap: 2.4cqw;
+    position: absolute;
+    inset: var(--gap);
+}
+
+.tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc((100% - (var(--size) - 1) * var(--gap)) / var(--size));
+    height: calc((100% - (var(--size) - 1) * var(--gap)) / var(--size));
+    transform: translate(
+        calc(var(--col) * (100% + var(--gap))),
+        calc(var(--row) * (100% + var(--gap)))
+    );
+    transition: transform 0.12s ease-in-out;
+}
+
+.tile-face {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.hint {
+    margin: 0;
+    padding: 0 10px;
+    color: #2f4f4f;
+    text-align: center;
+}
+
+#popup-title {
+    font-size: clamp(1.75rem, 8vw, 2.75rem);
+}
+
+.popup-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+@media (max-width: 480px) {
+    .game h1 {
+        font-size: 3rem;
+    }
+
+    .toolbar .game-button {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Phones held sideways: controls on the left, board on the right. */
+@media (orientation: landscape) and (max-height: 480px) {
+    body {
+        padding: 10px;
+    }
+
+    .game {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-auto-rows: max-content;
+        align-content: start;
+        justify-items: center;
+        gap: 10px 20px;
+        max-width: 700px;
+    }
+
+    .game > * {
+        grid-column: 1;
+    }
+
+    .back-link {
+        justify-self: start;
+    }
+
+    .game h1 {
+        margin-top: 0;
+        font-size: 3rem;
+    }
+
+    .game h1.long-title {
+        margin-top: 0;
+        font-size: 1.75rem;
+    }
+
+    .toolbar {
+        flex-wrap: wrap;
+    }
+
+    .game > .board {
+        grid-column: 2;
+        grid-row: 1 / span 6;
+        width: calc(100vh - 20px);
+        width: calc(100dvh - 20px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tile {
+        transition: none;
+    }
+}
