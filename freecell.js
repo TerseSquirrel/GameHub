@@ -83,6 +83,7 @@
     Cards.createGame({
         name: 'freecell',
         columns: 8,
+        divider: 4,
         layout: [
             ...CELLS.map((name, i) => ({ name, col: i, row: 0 })),
             ...HOMES.map((name, i) => ({ name, col: i + 4, row: 0, label: 'A', home: true })),

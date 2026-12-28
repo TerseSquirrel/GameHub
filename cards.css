@@ -44,6 +44,16 @@
     line-height: 1;
 }
 
+.divider {
+    position: absolute;
+    top: 0;
+    left: -2px;
+    width: 4px;
+    height: calc(var(--w) * 1.4);
+    border-radius: 2px;
+    background-color: #f3d9a4;
+}
+
 .card {
     border: 1px solid #7d8a96;
     background-color: #fff;

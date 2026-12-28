@@ -49,6 +49,7 @@ const Cards = (() => {
     //   columns    how many cards wide the table is
     //   layout     the piles, as { name, col, row, fan, label }. row is 0 for the
     //              top row or 1 for the columns. fan is 'down', 'right' or none.
+    //   divider    a column to draw a line before in the top row, if any
     //   options    values of the #level list, if the page has one
     //   deal(deck)                       returns the piles by name
     //   canPick(piles, name, index)      can the cards from index up be moved?
@@ -81,6 +82,7 @@ const Cards = (() => {
 
         const cardEls = [];
         const slotEls = {};
+        const dividerEl = document.createElement('div');
         // Sizes in pixels, from measure().
         let size = { w: 0, h: 0, gap: 0, left: 0, height: 0 };
         // The card being pressed or dragged.
@@ -106,8 +108,13 @@ const Cards = (() => {
 
         function pileCorner({ col, row }) {
             const top = Math.max(6, size.gap);
+            // Close up the other gaps in the top row to make room for the line.
+            let shift = 0;
+            if (row === 0 && rules.divider) {
+                shift = col < rules.divider ? -col : rules.columns - 1 - col;
+            }
             return {
-                x: size.left + col * (size.w + size.gap),
+                x: size.left + col * (size.w + size.gap) + shift * size.gap * 0.5,
                 y: row === 0 ? top : top + size.h + Math.max(8, size.gap),
             };
         }
@@ -138,6 +145,12 @@ const Cards = (() => {
                 y += step * scale;
                 return spot;
             });
+        }
+
+        function placeDivider() {
+            const before = pileCorner({ col: rules.divider - 1, row: 0 });
+            const after = pileCorner({ col: rules.divider, row: 0 });
+            moveTo(dividerEl, { x: (before.x + size.w + after.x) / 2, y: after.y });
         }
 
         function moveTo(el, { x, y }) {
@@ -175,6 +188,9 @@ const Cards = (() => {
         function drawStill() {
             tableEl.classList.add('still');
             measure();
+            if (rules.divider) {
+                placeDivider();
+            }
             draw();
             // Reading the size makes the browser apply the positions first.
             void tableEl.offsetWidth;
@@ -447,6 +463,10 @@ const Cards = (() => {
         }
 
         function buildTable() {
+            if (rules.divider) {
+                dividerEl.className = 'divider';
+                tableEl.append(dividerEl);
+            }
             for (const { name, label } of rules.layout) {
                 const el = document.createElement('div');
                 el.className = 'slot';
