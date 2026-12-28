@@ -6,7 +6,7 @@ Play it here: https://achey.net/GameHub/
 
 ## Status
 
-Nine one player games are playable. The rest of the games on the index page are "Coming Soon" placeholders.
+All the one player games are playable. The other games on the index page are "Coming Soon" placeholders.
 
 ## How it works
 
@@ -25,4 +25,4 @@ Pages load these files with a version number, such as `style.css?v=2`. Raise the
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except for the word lists in `daily-word-guess-words.js`. They come from [SCOWL](http://wordlist.aspell.net/), and that file includes its license.

@@ -1,0 +1,42 @@
+/* Swipes steer from anywhere on the page, so they must not scroll it. */
+body {
+    touch-action: pinch-zoom;
+}
+
+.game {
+    --controls-height: 300px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.stage {
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+@media (hover: none), (max-width: 480px) {
+    .game {
+        --controls-height: 255px;
+    }
+
+    .hint {
+        display: none;
+    }
+}
+
+/* Room for the back link beside the title. */
+@media (max-width: 380px) {
+    .game h1 {
+        font-size: 2.5rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .toolbar {
+        gap: 8px;
+    }
+
+    .hint {
+        display: none;
+    }
+}

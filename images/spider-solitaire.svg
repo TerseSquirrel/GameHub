@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
+    <defs>
+        <path id="spade" d="M0-14C6-6 13-2 13 5c0 7-8 9-11 4l3 7H-5l3-7c-3 5-11 3-11-4 0-7 7-11 13-19z" fill="#252525"/>
+        <rect id="face" width="50" height="70" rx="5" fill="#fff" stroke="#7d8a96"/>
+        <g id="back">
+            <use href="#face"/>
+            <rect x="4" y="4" width="42" height="62" rx="3" fill="#285f96"/>
+            <path d="M4 20 20 4M4 36 36 4M4 52 46 10M8 64 46 26M24 64 46 42" stroke="#3f7fb8" stroke-width="5"/>
+        </g>
+    </defs>
+    <rect width="200" height="150" fill="#2f7359"/>
+    <use href="#back" x="16" y="12"/>
+    <use href="#back" x="16" y="20"/>
+    <use href="#back" x="134" y="12"/>
+    <g fill="#252525" font-family="Segoe UI, Tahoma, Verdana, sans-serif" font-size="20" font-weight="bold">
+        <use href="#face" x="16" y="28"/>
+        <text x="21" y="47">6</text>
+        <use href="#spade" transform="translate(43 74) scale(1.15)"/>
+        <use href="#face" x="75" y="12"/>
+        <text x="80" y="31">K</text>
+        <use href="#spade" transform="translate(112 24) scale(0.55)"/>
+        <use href="#face" x="75" y="35"/>
+        <text x="80" y="54">Q</text>
+        <use href="#spade" transform="translate(112 47) scale(0.55)"/>
+        <use href="#face" x="75" y="58"/>
+        <text x="80" y="77">J</text>
+        <use href="#spade" transform="translate(102 104) scale(1.15)"/>
+        <use href="#face" x="134" y="20"/>
+        <text x="139" y="39">A</text>
+        <use href="#spade" transform="translate(161 66) scale(1.15)"/>
+    </g>
+</svg>

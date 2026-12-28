@@ -1,0 +1,91 @@
+.game h1 {
+    font-size: min(4rem, 5.4vw);
+}
+
+/* Beside the stock. tripeaks-solitaire.js sets --stock-middle. */
+.stock-count {
+    position: absolute;
+    top: var(--stock-middle);
+    right: calc(50% + var(--w) * 1.45);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: clamp(0.8rem, calc(var(--w) * 0.22), 1.1rem);
+    line-height: 1.1;
+    text-align: center;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.stock-count b {
+    display: block;
+    color: #fff;
+    font-size: 1.7em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tall phones: narrow cards are taller, with only the rank at the top, and the
+   stock and waste are bigger. tripeaks-solitaire.js places them to match. */
+.table.roomy {
+    --big: calc(var(--w) * 1.7);
+}
+
+.roomy .card {
+    height: calc(var(--w) * 1.96);
+}
+
+.roomy .corner {
+    right: 0;
+    left: 0;
+    font-size: calc(var(--w) * 0.7);
+    text-align: center;
+}
+
+.roomy .corner-suit {
+    display: none;
+}
+
+.roomy .pip {
+    bottom: calc(var(--w) * 0.14);
+    font-size: calc(var(--w) * 0.9);
+}
+
+.roomy .slot,
+.roomy .card[data-where^="stock:"],
+.roomy .card[data-where^="waste:"] {
+    --w: var(--big);
+    height: calc(var(--w) * 1.4);
+    margin: calc(var(--w) * -0.288) 0 0 calc(var(--w) * -0.206);
+}
+
+.roomy .card[data-where^="waste:"] .corner {
+    font-size: calc(var(--w) * 0.52);
+}
+
+.roomy .card[data-where^="waste:"] .pip {
+    bottom: calc(var(--w) * 0.08);
+    font-size: calc(var(--w) * 0.75);
+}
+
+.roomy .stock-count {
+    right: calc(50% + var(--w) * 2.2);
+}
+
+@media (max-width: 480px) {
+    .game h1 {
+        font-size: min(1.6rem, 6.2vw);
+        line-height: 1.25;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game h1 {
+        font-size: 1.4rem;
+    }
+
+    .corner {
+        font-size: calc(var(--w) * 0.5);
+    }
+
+    .corner-suit {
+        display: none;
+    }
+}

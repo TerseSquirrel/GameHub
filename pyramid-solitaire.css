@@ -1,0 +1,38 @@
+/* The long title takes a line of its own, and the hint has two. */
+.game {
+    --controls-height: 335px;
+}
+
+/* Only slivers of these would show between the cards on top. */
+.card.covered .pip {
+    visibility: hidden;
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 185px;
+    }
+
+    .game h1.long-title {
+        margin: -32px 6px 0 0;
+        font-size: 1.5rem;
+    }
+
+    /* Narrow screens limit the cards by width, so more height would be empty. */
+    .game > .table {
+        max-height: 80vw;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game h1.long-title {
+        margin: 0;
+        font-size: 1.35rem;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .game > .table {
+        max-height: none;
+    }
+}
