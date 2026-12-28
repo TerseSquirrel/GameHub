@@ -1,0 +1,514 @@
+/* The board is as large as the rest of the page allows. */
+.game {
+    --page-padding: 40px;
+    --controls-height: 412px;
+    height: calc(100vh - var(--page-padding));
+    height: calc(100dvh - var(--page-padding));
+}
+
+.game > * {
+    flex-shrink: 0;
+}
+
+.board {
+    overflow: hidden;
+    background-color: #2f4f4f;
+}
+
+.game-select {
+    min-width: 0;
+    padding: 8px 6px;
+}
+
+/* ----- Players ----- */
+
+/* Every player gets the same room, and long names are cut short. */
+.scores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.player {
+    min-width: 0;
+    padding: 4px 6px;
+}
+
+.player-name {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Two players share the row, and so do four. */
+.scores:has(.player:nth-child(2):last-child),
+.scores:has(.player:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+}
+
+.turn {
+    line-height: 1.25;
+}
+
+.lobby-players li {
+    overflow: hidden;
+    box-sizing: border-box;
+    max-width: calc(33.3% - 4px);
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ----- The board, thirty units to a tile ----- */
+
+.field {
+    position: absolute;
+    inset: 0;
+}
+
+.field svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.table {
+    fill: #45687c;
+}
+
+.grid {
+    fill: none;
+    stroke: #7592a5;
+    stroke-width: 0.6;
+}
+
+.face {
+    fill: #e4ebf4;
+    stroke: #8ea6c4;
+    stroke-width: 0.8;
+}
+
+.latest .face {
+    stroke: #f3d9a4;
+    stroke-width: 2;
+}
+
+.ghost .face {
+    fill: #f3d9a4;
+    stroke: #fff;
+    stroke-width: 1.4;
+}
+
+.ghost {
+    cursor: pointer;
+}
+
+.gap,
+.path {
+    fill: none;
+    stroke: #e4ebf4;
+    stroke-width: 5;
+}
+
+.ghost .gap {
+    stroke: #f3d9a4;
+}
+
+.path {
+    stroke: #7d93ad;
+    stroke-width: 2.6;
+}
+
+.goal {
+    fill: rgba(243, 217, 164, 0.3);
+    stroke: #f3d9a4;
+    stroke-width: 1.4;
+    stroke-dasharray: 4 3;
+}
+
+.seat0 {
+    --seat: #2b74d9;
+}
+
+.seat1 {
+    --seat: #ee9410;
+}
+
+.seat2 {
+    --seat: #a02468;
+}
+
+.seat3 {
+    --seat: #2f9468;
+}
+
+.seat4 {
+    --seat: #17212b;
+}
+
+.seat5 {
+    --seat: #8b5a2b;
+}
+
+.trail,
+.plan {
+    fill: none;
+    stroke: var(--seat);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+}
+
+.trail.out {
+    opacity: 0.4;
+}
+
+.plan {
+    stroke-dasharray: 0.1 5;
+    stroke-width: 3.6;
+}
+
+.marker {
+    fill: var(--seat);
+    stroke: #fff;
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+}
+
+/* Yours has a second ring. */
+.marker.mine {
+    stroke-width: 2.2;
+    paint-order: stroke;
+    filter: drop-shadow(0 0 0.8px #000);
+}
+
+.marker.faint {
+    opacity: 0.65;
+}
+
+.marker.out {
+    opacity: 0.45;
+}
+
+.cross {
+    fill: none;
+    stroke: #c0202f;
+    stroke-width: 3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 1px #fff);
+}
+
+/* ----- Your tiles ----- */
+
+.dock {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 84px;
+}
+
+.hand {
+    display: flex;
+    gap: 6px;
+    height: 100%;
+}
+
+.dock:has(.hand:empty) {
+    display: none;
+}
+
+.hand-tile {
+    height: 100%;
+    padding: 3px;
+    border: 3px solid transparent;
+    border-radius: 8px;
+    background: none;
+    aspect-ratio: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.hand-tile svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hand-tile .path {
+    stroke: #2f4f4f;
+}
+
+.hand-tile.picked {
+    border-color: #17212b;
+    background-color: #f3d9a4;
+}
+
+.hand-tile:focus-visible {
+    outline: 3px solid #17212b;
+    outline-offset: 1px;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+}
+
+.actions .game-button {
+    flex: 1;
+    padding: 0 16px;
+    font-size: 0.9rem;
+}
+
+.actions .game-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+#place-tile {
+    background-color: #2f4f4f;
+    color: #fff;
+}
+
+.rules-button {
+    padding: 4px 6px;
+    border: none;
+    background: none;
+    color: #285f96;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+#popup-message {
+    line-height: 1.4;
+    white-space: pre-line;
+}
+
+@media (max-width: 480px), (orientation: landscape) and (max-height: 480px) {
+    .scores {
+        gap: 3px;
+        min-height: 0;
+    }
+
+    .player {
+        padding: 0 5px;
+        gap: 4px;
+        font-size: 0.8rem;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    .toolbar .game-button {
+        padding: 8px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .game-select {
+        padding: 7px 4px;
+        font-size: 0.85rem;
+    }
+
+    .turn {
+        font-size: 0.9rem;
+    }
+
+    .hint {
+        font-size: 0.85rem;
+    }
+
+    .icon {
+        width: 17px;
+        height: 17px;
+    }
+
+    .lobby {
+        padding: 4px;
+    }
+
+    .lobby-start,
+    .lobby-wait {
+        gap: 6px;
+    }
+
+    .lobby-code {
+        font-size: 2.25rem;
+    }
+
+    .lobby-players li {
+        padding: 2px 7px;
+    }
+}
+
+@media (max-width: 480px) {
+    .game {
+        --page-padding: 20px;
+        --controls-height: 264px;
+        gap: 5px;
+    }
+
+    body {
+        padding: 10px 5px;
+    }
+
+    .player-remove {
+        padding: 0 4px;
+    }
+}
+
+/* The smallest phones. */
+@media (max-width: 340px) {
+    .game-select {
+        padding: 7px 1px;
+        font-size: 0.8rem;
+    }
+
+    .toolbar .game-button {
+        padding: 8px 6px;
+        font-size: 0.75rem;
+    }
+
+    .player {
+        padding: 0 3px;
+        gap: 2px;
+        font-size: 0.72rem;
+    }
+
+    .icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    .dock {
+        gap: 8px;
+        height: 70px;
+    }
+
+    .actions .game-button {
+        padding: 0 12px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Small phones: the title goes beside the back link. */
+@media (orientation: portrait) and (max-width: 480px) {
+    .back-link {
+        padding: 3px 4px;
+    }
+
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -31px 6px 0 0;
+        font-size: min(1.5rem, 6.4vw);
+        line-height: 1.1;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        grid-template-rows: repeat(6, max-content) minmax(0, 1fr);
+        gap: 5px 12px;
+        max-width: 800px;
+        height: calc(100vh - 20px);
+        height: calc(100dvh - 20px);
+    }
+
+    .game > .board {
+        grid-row: 1 / span 7;
+    }
+
+    /* Names need more room than three to a row leaves. */
+    .scores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .game h1.long-title {
+        margin: -36px 0 0 110px;
+        font-size: 1.15rem;
+        line-height: 1.5;
+    }
+
+    .back-link {
+        padding: 4px;
+    }
+
+    .game-over-content {
+        max-width: 560px;
+        padding: 14px 20px;
+    }
+
+    .game-over-title {
+        margin-bottom: 4px;
+    }
+
+    #popup-title {
+        font-size: 1.5rem;
+    }
+
+    #popup-message {
+        margin: 8px 0;
+        font-size: 0.9rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 345px) {
+    .toolbar {
+        gap: 4px;
+    }
+
+    .toolbar .game-button {
+        padding: 6px;
+        font-size: 0.7rem;
+    }
+
+    .game-select {
+        padding: 5px 1px;
+        font-size: 0.75rem;
+    }
+
+    .back-link {
+        font-size: 0.85rem;
+    }
+
+    .game h1.long-title {
+        margin: -34px 0 0 104px;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .player {
+        padding: 0 3px;
+        gap: 2px;
+        font-size: 0.75rem;
+    }
+
+    .dock {
+        gap: 5px;
+        height: 52px;
+    }
+
+    .hint {
+        padding: 0;
+        font-size: 0.75rem;
+    }
+
+    .hand {
+        gap: 2px;
+    }
+
+    .actions .game-button {
+        padding: 0 9px;
+        font-size: 0.75rem;
+    }
+}

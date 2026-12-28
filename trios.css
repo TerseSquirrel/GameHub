@@ -1,0 +1,437 @@
+/* The board takes whatever height the rest of the page leaves. */
+.game {
+    --page-padding: 40px;
+    max-width: 600px;
+    height: calc(100vh - var(--page-padding));
+    height: calc(100dvh - var(--page-padding));
+}
+
+.game > * {
+    flex-shrink: 0;
+}
+
+.board {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    max-height: 640px;
+    aspect-ratio: auto;
+    overflow: hidden;
+    background-color: #8ea6c4;
+}
+
+.game-select {
+    min-width: 0;
+    padding: 8px 6px;
+}
+
+/* Every player gets the same room, and long names are cut short. */
+.scores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.player {
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.player-name {
+    flex: 1;
+    min-width: 0;
+}
+
+.turn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.5em;
+    font-size: 1.05rem;
+    line-height: 1.25;
+}
+
+.rules-button {
+    padding: 4px 6px;
+    border: none;
+    background: none;
+    color: #285f96;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+#popup-message {
+    line-height: 1.4;
+    white-space: pre-line;
+}
+
+/* Up to six players with long names wait here. */
+.lobby-players li {
+    overflow: hidden;
+    box-sizing: border-box;
+    max-width: calc(33.3% - 4px);
+    padding: 3px 7px;
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Two players share the row, and so do four. */
+.scores:has(.player:nth-child(2):last-child),
+.scores:has(.player:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ----- The latest claim ----- */
+
+.found {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 4px 6px 0;
+    color: #17212b;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.minis {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.mini {
+    width: 48px;
+    padding: 1px 2px;
+    border-radius: 3px;
+    background-color: #fff;
+}
+
+.mini svg {
+    display: block;
+}
+
+.mark {
+    font-size: 1.2rem;
+}
+
+.minis.wrong .mark {
+    color: #8c0f1d;
+}
+
+.minis.wrong .mini {
+    opacity: 0.75;
+}
+
+.found .game-button {
+    padding: 8px 14px;
+    background-color: #f3d9a4;
+    font-size: 0.8rem;
+}
+
+/* ----- Cards ----- */
+
+.cards {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 6px;
+    min-height: 0;
+    padding: 6px;
+}
+
+.card {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 2px;
+    border: 3px solid transparent;
+    border-radius: 7px;
+    background-color: #fff;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.card svg {
+    width: 100%;
+    height: 100%;
+}
+
+.card:focus-visible,
+.caller:focus-visible {
+    outline: 3px solid #17212b;
+    outline-offset: 1px;
+}
+
+.card.hinted {
+    border-color: #a8740c;
+    border-style: dashed;
+}
+
+.card.picked {
+    border-color: #17212b;
+    border-style: solid;
+    background-color: #f3d9a4;
+    transform: scale(0.94);
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+}
+
+.card.fresh {
+    animation: appear 0.35s ease-out;
+}
+
+.patterns {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+/* The colors also differ in how light they are. */
+.black {
+    fill: #17212b;
+    stroke: #17212b;
+}
+
+.blue {
+    fill: #2b74d9;
+    stroke: #2b74d9;
+}
+
+.orange {
+    fill: #f09a0a;
+    stroke: #f09a0a;
+}
+
+.solid,
+.striped,
+.empty {
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.empty {
+    fill: none;
+}
+
+.stripe {
+    stroke-width: 1.5;
+}
+
+/* ----- Who found one, on a shared device ----- */
+
+.callers {
+    display: flex;
+    flex-shrink: 0;
+    gap: 5px;
+    padding: 0 6px 6px;
+}
+
+.caller {
+    flex: 1;
+    height: 44px;
+    padding: 0;
+    border: 3px solid #17212b;
+    border-radius: 6px;
+    background-color: #2f4f4f;
+    color: #fff;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.caller.calling {
+    background-color: #f3d9a4;
+    color: #17212b;
+}
+
+.caller:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+@media (max-width: 480px) {
+    .game {
+        --page-padding: 30px;
+        gap: 6px;
+    }
+
+    .game-select {
+        font-size: 0.85rem;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    .toolbar .game-button {
+        padding: 9px 8px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .turn {
+        font-size: 0.95rem;
+    }
+
+    .hint {
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 480px), (orientation: landscape) and (max-height: 480px) {
+    .scores {
+        gap: 4px;
+    }
+
+    .player {
+        padding: 1px 6px;
+        gap: 4px;
+        font-size: 0.8rem;
+    }
+}
+
+/* The smallest phones. */
+@media (max-width: 340px) {
+    .game-select {
+        padding: 8px 1px;
+        font-size: 0.8rem;
+    }
+
+    .hint {
+        padding: 0;
+        font-size: 0.8rem;
+    }
+
+    .player {
+        padding: 1px 4px;
+    }
+
+    .mini {
+        width: 42px;
+    }
+}
+
+/* Small phones: the title goes beside the back link. */
+@media (orientation: portrait) and (max-width: 480px) {
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -36px 10px 0 0;
+        font-size: 1.6rem;
+        line-height: 1.1;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        grid-template-rows: repeat(5, max-content) 1fr;
+        gap: 6px 12px;
+        max-width: 800px;
+        height: calc(100vh - 20px);
+        height: calc(100dvh - 20px);
+    }
+
+    .game > .board {
+        width: 58vw;
+        max-width: 480px;
+        height: 100%;
+        max-height: none;
+    }
+
+    .game h1.long-title {
+        margin: -36px 0 0 110px;
+        font-size: 1.15rem;
+        line-height: 1.5;
+    }
+
+    .game-select {
+        font-size: 0.8rem;
+    }
+
+    .toolbar {
+        gap: 5px;
+    }
+
+    .toolbar .game-button {
+        padding: 8px;
+        font-size: 0.75rem;
+    }
+
+    .turn {
+        min-height: 3.75em;
+        font-size: 0.9rem;
+    }
+
+    .hint {
+        font-size: 0.8rem;
+    }
+
+    /* Names need more room than three to a row leaves. */
+    .scores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .found {
+        height: 36px;
+    }
+
+    .caller {
+        height: 40px;
+    }
+
+    .lobby-start,
+    .lobby-wait {
+        gap: 6px;
+    }
+
+    .lobby-code {
+        font-size: 2.25rem;
+    }
+
+    .game-over-content {
+        max-width: 560px;
+        padding: 14px 20px;
+    }
+
+    .game-over-title {
+        margin-bottom: 4px;
+    }
+
+    #popup-title {
+        font-size: 1.5rem;
+    }
+
+    #popup-message {
+        margin: 8px 0;
+        font-size: 0.9rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 325px) {
+    .turn {
+        min-height: 2.5em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card.fresh {
+        animation: none;
+    }
+}

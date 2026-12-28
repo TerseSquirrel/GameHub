@@ -4,16 +4,20 @@ import '../../dictionary.js';
 import '../../backgammon-rules.js';
 import '../../checkers-rules.js';
 import '../../chess-rules.js';
+import '../../corner-blocks-rules.js';
 import '../../crazy-eights-rules.js';
+import '../../dominoes-rules.js';
 import '../../four-in-a-row-rules.js';
 import '../../go-rules.js';
 import '../../liars-dice-rules.js';
 import '../../light-trails-rules.js';
+import '../../path-tiles-rules.js';
 import '../../poker-rules.js';
 import '../../reversi-rules.js';
 import '../../sea-battle-rules.js';
 import '../../snake-arena-rules.js';
 import '../../tic-tac-toe-rules.js';
+import '../../trios-rules.js';
 import '../../yacht-dice-rules.js';
 
 // Players are numbered by seat, from 0. States are plain JSON and are never
@@ -51,15 +55,19 @@ export const games = {
     backgammon: globalThis.BackgammonRules,
     checkers: globalThis.CheckersRules,
     chess: globalThis.ChessRules,
+    'corner-blocks': globalThis.CornerBlocksRules,
     'crazy-eights': globalThis.CrazyEightsRules,
+    dominoes: globalThis.DominoesRules,
     'four-in-a-row': globalThis.FourInARowRules,
     go: globalThis.GoRules,
     'liars-dice': globalThis.LiarsDiceRules,
     'light-trails': globalThis.LightTrailsRules,
+    'path-tiles': globalThis.PathTilesRules,
     poker: globalThis.PokerRules,
     reversi: globalThis.ReversiRules,
     'sea-battle': globalThis.SeaBattleRules,
     'snake-arena': globalThis.SnakeArenaRules,
     'tic-tac-toe': globalThis.TicTacToeRules,
+    trios: globalThis.TriosRules,
     'yacht-dice': globalThis.YachtDiceRules,
 };

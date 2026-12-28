@@ -1,0 +1,506 @@
+/* The board is as large as the rest of the page allows, and the pieces take what
+   is left over. */
+.game {
+    --page-padding: 40px;
+    --controls-height: 420px;
+    /* Wide enough for every piece in two rows. */
+    max-width: 570px;
+    height: calc(100vh - var(--page-padding));
+    height: calc(100dvh - var(--page-padding));
+}
+
+.game > * {
+    flex-shrink: 0;
+}
+
+.board {
+    overflow: hidden;
+    background-color: #e4ebf4;
+}
+
+.game-select {
+    min-width: 0;
+    padding: 8px 6px;
+}
+
+/* ----- Players ----- */
+
+/* Every player gets the same room, and long names are cut short. */
+.scores {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+}
+
+.player {
+    min-width: 0;
+    padding: 4px 6px;
+}
+
+.player-name {
+    flex: 1;
+    min-width: 0;
+}
+
+/* The color and mark on their pieces. */
+.player-name::before {
+    display: inline-block;
+    width: 1.15em;
+    margin-right: 6px;
+    border-radius: 3px;
+    background-color: var(--seat);
+    color: var(--mark);
+    font-weight: bold;
+    line-height: 1.15em;
+    text-align: center;
+}
+
+.player[data-seat="0"] {
+    --seat: #2b74d9;
+    --mark: #fff;
+}
+
+.player[data-seat="1"] {
+    --seat: #f0a020;
+    --mark: #17212b;
+}
+
+.player[data-seat="2"] {
+    --seat: #a02468;
+    --mark: #fff;
+}
+
+.player[data-seat="3"] {
+    --seat: #58b98a;
+    --mark: #17212b;
+}
+
+.player[data-seat="0"] .player-name::before {
+    content: '\2022';
+}
+
+.player[data-seat="1"] .player-name::before {
+    content: '\00d7';
+}
+
+.player[data-seat="2"] .player-name::before {
+    content: '\2013';
+}
+
+.player[data-seat="3"] .player-name::before {
+    content: '\25a1';
+}
+
+.turn {
+    line-height: 1.25;
+}
+
+.lobby-players li {
+    overflow: hidden;
+    box-sizing: border-box;
+    max-width: calc(50% - 3px);
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ----- The board, one unit to a square ----- */
+
+.field {
+    position: absolute;
+    inset: 0;
+    outline-offset: -3px;
+}
+
+.field.active {
+    /* Moving a piece shouldn't scroll the page. */
+    touch-action: none;
+    cursor: move;
+}
+
+.field:focus-visible {
+    outline: 3px solid #17212b;
+}
+
+.field svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.grid {
+    fill: none;
+    stroke: #bccbdf;
+    stroke-width: 0.06;
+}
+
+.seat0 {
+    --seat: #2b74d9;
+    --mark: #fff;
+}
+
+.seat1 {
+    --seat: #f0a020;
+    --mark: #17212b;
+}
+
+.seat2 {
+    --seat: #a02468;
+    --mark: #fff;
+}
+
+.seat3 {
+    --seat: #58b98a;
+    --mark: #17212b;
+}
+
+.block {
+    fill: var(--seat);
+}
+
+.mark {
+    fill: none;
+    stroke: var(--mark);
+    stroke-width: 0.12;
+}
+
+.seat0 .mark {
+    stroke-width: 0.3;
+    stroke-linecap: round;
+}
+
+.start {
+    opacity: 0.55;
+}
+
+.latest {
+    fill: none;
+    stroke: #17212b;
+    stroke-width: 0.16;
+    stroke-linecap: square;
+}
+
+.spot {
+    fill: #fff;
+    stroke: var(--seat);
+    stroke-width: 0.16;
+}
+
+.draft {
+    opacity: 0.85;
+}
+
+.draft.bad {
+    opacity: 0.4;
+}
+
+.draft-line {
+    fill: none;
+    stroke: #17212b;
+    stroke-width: 0.2;
+    stroke-linecap: square;
+}
+
+.draft-line.bad {
+    stroke: #c0202f;
+    stroke-dasharray: 0.4 0.4;
+}
+
+/* ----- Your pieces ----- */
+
+.dock {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 0;
+    max-height: 190px;
+}
+
+/* As many rows as there is room for, and the rest is reached by swiping. */
+.tray {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-rows: repeat(auto-fill, minmax(40px, 1fr));
+    grid-auto-columns: 48px;
+    grid-auto-flow: column;
+    justify-content: safe center;
+    gap: 3px;
+    overflow-x: auto;
+    width: 100%;
+    min-height: 40px;
+}
+
+.tray:empty {
+    display: none;
+}
+
+.piece {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 0;
+    padding: 2px;
+    border: 2px solid #b0c4de;
+    border-radius: 5px;
+    background-color: #e4ebf4;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.piece svg {
+    width: 100%;
+    height: 100%;
+}
+
+.piece .mark {
+    display: none;
+}
+
+.piece.picked {
+    border-color: #17212b;
+    background-color: #f3d9a4;
+}
+
+.piece.stuck svg {
+    opacity: 0.3;
+}
+
+.piece:focus-visible {
+    outline: 3px solid #17212b;
+    outline-offset: -3px;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
+.actions .game-button {
+    height: 38px;
+    padding: 0 18px;
+}
+
+.actions .game-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+#place-piece {
+    background-color: #2f4f4f;
+    color: #fff;
+}
+
+.rules-button {
+    padding: 4px 6px;
+    border: none;
+    background: none;
+    color: #285f96;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.dock .hint {
+    min-height: 38px;
+    line-height: 1.2;
+}
+
+#popup-message {
+    line-height: 1.4;
+    white-space: pre-line;
+}
+
+@media (max-width: 480px), (orientation: landscape) and (max-height: 480px) {
+    .scores:has(.player:nth-child(4)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: row;
+    }
+
+    .scores {
+        gap: 3px;
+        min-height: 0;
+    }
+
+    .player {
+        padding: 0 5px;
+        gap: 4px;
+        font-size: 0.8rem;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    .toolbar .game-button {
+        padding: 8px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .game-select {
+        padding: 7px 4px;
+        font-size: 0.85rem;
+    }
+
+    .turn {
+        font-size: 0.9rem;
+    }
+
+    .dock .hint {
+        font-size: 0.85rem;
+    }
+
+    .lobby {
+        padding: 4px;
+    }
+
+    .lobby-start,
+    .lobby-wait {
+        gap: 6px;
+    }
+
+    .lobby-code {
+        font-size: 2.25rem;
+    }
+
+    .lobby-players li {
+        padding: 2px 7px;
+    }
+}
+
+@media (max-width: 480px) {
+    .game {
+        --page-padding: 20px;
+        --controls-height: 264px;
+        gap: 5px;
+    }
+
+    body {
+        padding: 10px 5px;
+    }
+
+    .player-remove {
+        padding: 0 4px;
+    }
+}
+
+/* The smallest phones. */
+@media (max-width: 340px) {
+    .game-select {
+        padding: 7px 1px;
+        font-size: 0.8rem;
+    }
+
+    .toolbar .game-button {
+        padding: 8px 6px;
+        font-size: 0.75rem;
+    }
+}
+
+/* Small phones: the title goes beside the back link. */
+@media (orientation: portrait) and (max-width: 480px) {
+    .back-link {
+        padding: 3px 4px;
+    }
+
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -31px 6px 0 0;
+        font-size: min(1.5rem, 6.4vw);
+        line-height: 1.1;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        grid-template-rows: repeat(5, max-content) minmax(0, 1fr);
+        gap: 5px 12px;
+        max-width: 800px;
+        height: calc(100vh - 20px);
+        height: calc(100dvh - 20px);
+    }
+
+    .game > .board {
+        grid-row: 1 / span 6;
+    }
+
+    .game > .dock {
+        align-self: stretch;
+        height: auto;
+        max-height: none;
+    }
+
+    .game h1.long-title {
+        margin: -36px 0 0 110px;
+        font-size: 1.15rem;
+        line-height: 1.5;
+    }
+
+    .back-link {
+        padding: 4px;
+    }
+
+    .game-over-content {
+        max-width: 560px;
+        padding: 14px 20px;
+    }
+
+    .game-over-title {
+        margin-bottom: 4px;
+    }
+
+    #popup-title {
+        font-size: 1.5rem;
+    }
+
+    #popup-message {
+        margin: 8px 0;
+        font-size: 0.9rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 345px) {
+    .toolbar {
+        gap: 4px;
+    }
+
+    .toolbar .game-button {
+        padding: 6px;
+        font-size: 0.7rem;
+    }
+
+    .game-select {
+        padding: 5px 1px;
+        font-size: 0.75rem;
+    }
+
+    .back-link {
+        font-size: 0.85rem;
+    }
+
+    .game h1.long-title {
+        margin: -34px 0 0 104px;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .player {
+        padding: 0 3px;
+        gap: 2px;
+        font-size: 0.75rem;
+    }
+
+    .player-name::before {
+        margin-right: 3px;
+    }
+
+    .actions .game-button {
+        padding: 0 13px;
+        font-size: 0.85rem;
+    }
+}
