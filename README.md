@@ -6,7 +6,7 @@ Play it here: https://achey.net/GameHub/
 
 ## Status
 
-The project is just getting started. 2048, Matching Pairs, Minesweeper, Sliding Numbers, Solitaire, FreeCell and Sudoku are playable. The other games on the index page are "Coming Soon" placeholders.
+All the one player games are playable. The other games on the index page are "Coming Soon" placeholders.
 
 ## How it works
 

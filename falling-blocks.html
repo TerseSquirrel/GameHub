@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Falling Blocks - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="falling-blocks.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="falling-blocks.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1 class="long-title">Falling Blocks</h1>
+        <div class="play-area">
+            <div class="side">
+                <button type="button" class="preview" id="hold-button" aria-label="Hold this piece for later">
+                    <span class="score-label">Hold</span>
+                    <canvas id="hold"></canvas>
+                </button>
+                <div class="score-box">
+                    <span class="score-label">Level</span>
+                    <span class="score-value" id="level">1</span>
+                </div>
+                <div class="score-box">
+                    <span class="score-label">Lines</span>
+                    <span class="score-value" id="lines">0</span>
+                </div>
+            </div>
+            <div class="well" id="well">
+                <canvas id="board" role="img" aria-label="Falling Blocks board"></canvas>
+                <button type="button" class="cover" id="cover">
+                    <span class="cover-title" id="cover-title">Play</span>
+                    <span id="cover-text"></span>
+                </button>
+            </div>
+            <div class="side">
+                <div class="preview">
+                    <span class="score-label">Next</span>
+                    <canvas id="next"></canvas>
+                </div>
+                <div class="score-box">
+                    <span class="score-label">Score</span>
+                    <span class="score-value" id="score">0</span>
+                </div>
+                <div class="score-box">
+                    <span class="score-label">Best</span>
+                    <span class="score-value" id="best">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="pad" role="group" aria-label="Controls">
+            <button type="button" data-action="left" aria-label="Left">&#9664;&#xFE0E;</button>
+            <button type="button" data-action="right" aria-label="Right">&#9654;&#xFE0E;</button>
+            <button type="button" data-action="down" aria-label="Down">&#9660;&#xFE0E;</button>
+            <button type="button" data-action="drop" aria-label="Drop">&#10515;&#xFE0E;</button>
+            <button type="button" data-action="rotate" aria-label="Rotate">&#8635;&#xFE0E;</button>
+        </div>
+        <div class="toolbar">
+            <button type="button" class="game-button" id="pause">Pause</button>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+        </div>
+        <p class="hint">Keys: arrows to move and rotate, Z to rotate back, Space to drop, C to hold, P to pause.</p>
+    </main>
+</body>
+</html>

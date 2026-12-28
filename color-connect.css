@@ -1,0 +1,70 @@
+.game {
+    --controls-height: 335px;
+}
+
+.game .toolbar .game-button {
+    padding: 10px 14px;
+}
+
+.board {
+    background-color: #22303c;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* One square is 10 units wide in the drawing. */
+.board svg {
+    position: absolute;
+    inset: 1.2%;
+    width: 97.6%;
+    height: 97.6%;
+}
+
+.grid-lines {
+    fill: none;
+    stroke: #53687a;
+    stroke-width: 0.25;
+}
+
+.line {
+    fill: none;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dot-letter {
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.55);
+    stroke-width: 0.8;
+    paint-order: stroke;
+    font-size: 4px;
+    font-weight: bold;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 290px;
+    }
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 290px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .toolbar {
+        gap: 6px;
+    }
+
+    .game .toolbar .game-button,
+    .game .game-select {
+        padding: 8px;
+        font-size: 0.8rem;
+    }
+}

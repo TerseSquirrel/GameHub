@@ -1,0 +1,231 @@
+.game {
+    --controls-height: 285px;
+    /* The well is 10 squares by 20, so its width is half its height. */
+    --well-height: clamp(260px, min(100vh - var(--controls-height), 200vw - 356px), 640px);
+}
+
+@supports (height: 100dvh) {
+    .game {
+        --well-height: clamp(260px, min(100dvh - var(--controls-height), 200vw - 356px), 640px);
+    }
+}
+
+.play-area {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 72px;
+}
+
+.side .score-box {
+    min-width: 0;
+    padding: 4px 2px;
+}
+
+.side .score-value {
+    font-size: 1.1rem;
+}
+
+.preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 2px;
+    border: none;
+    border-radius: 5px;
+    background-color: #2f4f4f;
+    color: #fff;
+    font: inherit;
+    touch-action: manipulation;
+}
+
+#hold-button {
+    cursor: pointer;
+}
+
+#hold-button.used {
+    opacity: 0.5;
+}
+
+.preview canvas {
+    width: 60px;
+}
+
+#hold {
+    height: 40px;
+}
+
+#next {
+    height: 120px;
+}
+
+.well {
+    position: relative;
+    box-sizing: content-box;
+    width: calc(var(--well-height) / 2);
+    height: var(--well-height);
+    border: 3px solid #2f4f4f;
+    border-radius: 4px;
+    background-color: #17212b;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.well canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background-color: rgba(23, 33, 43, 0.88);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.cover[hidden] {
+    display: none;
+}
+
+.cover-title {
+    padding: 10px 22px;
+    border-radius: 5px;
+    background-color: #b0c4de;
+    color: #2f4f4f;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.pad {
+    display: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+}
+
+.pad button {
+    height: 56px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background-color: #b0c4de;
+    color: #2f4f4f;
+    font-size: 1.6rem;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.pad button:active {
+    background-color: #8ea6c4;
+}
+
+.game .toolbar .game-button {
+    padding: 9px 16px;
+}
+
+/* Touch screens get buttons in place of the keys. */
+@media (hover: none), (max-width: 480px) {
+    .game {
+        --controls-height: 330px;
+    }
+
+    .pad {
+        display: grid;
+    }
+
+    .hint {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 200px;
+        --well-height: clamp(260px, min(100vh - var(--controls-height), 200vw - 296px), 640px);
+        gap: 10px;
+    }
+
+    @supports (height: 100dvh) {
+        .game {
+            --well-height: clamp(260px, min(100dvh - var(--controls-height), 200vw - 296px), 640px);
+        }
+    }
+
+    .play-area {
+        gap: 6px;
+    }
+
+    .side {
+        width: 60px;
+    }
+
+    .side .score-value {
+        font-size: 1rem;
+    }
+
+    .preview canvas {
+        width: 50px;
+    }
+
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -36px 6px 0 0;
+        font-size: 1.6rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        --well-height: calc(100vh - 26px);
+        grid-template-columns: minmax(0, 1fr) auto;
+        max-width: none;
+    }
+
+    @supports (height: 100dvh) {
+        .game {
+            --well-height: calc(100dvh - 26px);
+        }
+    }
+
+    .game h1.long-title {
+        font-size: 1.5rem;
+    }
+
+    .play-area {
+        grid-column: 2;
+        grid-row: 1 / span 6;
+        width: auto;
+    }
+
+    .pad {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .hint {
+        display: none;
+    }
+}
