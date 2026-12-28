@@ -5,7 +5,7 @@ const Online = (() => {
 
     const SERVER = location.hostname === 'localhost'
         ? 'http://localhost:8787'
-        : 'https://gamehub-rooms.damonachey-gamehub.workers.dev';
+        : 'https://gamehub-rooms.tersesquirrel.workers.dev';
 
     const PING_MS = 25 * 1000;
     const PONG_WAIT_MS = 6 * 1000;

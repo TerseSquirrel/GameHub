@@ -2,7 +2,7 @@
 
 A collection of simple games that run in your web browser.
 
-Play it here: https://achey.net/GameHub/
+Play it here: https://tersesquirrel.com/GameHub/
 
 ## Status
 

@@ -5,7 +5,7 @@
     "compatibility_date": "2026-12-01",
     "workers_dev": true,
     "vars": {
-        "SITE_HOST": "achey.net"
+        "SITE_HOST": "tersesquirrel.com"
     },
     "durable_objects": {
         "bindings": [

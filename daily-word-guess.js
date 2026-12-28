@@ -2,7 +2,7 @@
     'use strict';
 
     const NAME = 'daily-word-guess';
-    const LINK = 'https://achey.net/GameHub/daily-word-guess.html';
+    const LINK = 'https://tersesquirrel.com/GameHub/daily-word-guess.html';
     const TRIES = 6;
     const LENGTH = 5;
     const DAY_MS = 24 * 60 * 60 * 1000;
