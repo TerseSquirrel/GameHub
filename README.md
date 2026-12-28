@@ -6,7 +6,7 @@ Play it here: https://achey.net/GameHub/
 
 ## Status
 
-All the one player games are playable. The other games on the index page are "Coming Soon" placeholders.
+Nine one player games are playable. The rest of the games on the index page are "Coming Soon" placeholders.
 
 ## How it works
 
