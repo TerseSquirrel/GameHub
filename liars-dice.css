@@ -1,0 +1,641 @@
+/* The board takes whatever height is left, so the page never scrolls. */
+.game {
+    height: calc(100vh - 40px);
+    height: calc(100dvh - 40px);
+    min-height: 280px;
+    max-width: 780px;
+    gap: 8px;
+}
+
+.game .toolbar .game-button,
+.game .game-select {
+    padding: 9px 16px;
+}
+
+.game .scores {
+    min-height: 0;
+}
+
+/* The table shows everyone, so this is only for people who have gone. */
+.scores .player:not(.gone) {
+    display: none;
+}
+
+.turn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 1.4em;
+}
+
+.game > .board {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    container-type: size;
+    background-color: #2f7359;
+}
+
+.dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.dock .game-button {
+    min-height: 46px;
+    padding: 8px 12px;
+}
+
+.dock .game-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.hint {
+    font-size: 0.9rem;
+}
+
+.rules-button {
+    padding: 6px 8px;
+    border: none;
+    background: none;
+    color: #285f96;
+    font: inherit;
+    font-weight: bold;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Nothing can be pressed while a shared device changes hands. */
+.game:has(.pass-cover:not([hidden])) .felt,
+.game:has(.pass-cover:not([hidden])) .dock,
+.game.waiting .felt {
+    visibility: hidden;
+}
+
+.game.waiting .felt,
+.game.waiting .dock,
+.game.waiting .turn,
+.game.waiting .hint {
+    display: none;
+}
+
+/* Six long names have to fit while waiting for a game. */
+.lobby-start,
+.lobby-wait {
+    gap: 8px;
+}
+
+.lobby-players {
+    gap: 4px;
+}
+
+.lobby-players li {
+    padding: 2px 7px;
+    font-size: 0.8rem;
+}
+
+.felt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+    padding: 6px;
+}
+
+/* ----- Players ----- */
+
+.seats {
+    display: grid;
+    grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+    gap: 5px;
+}
+
+.seat {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 3px 7px;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background-color: #17212b;
+    color: #fff;
+    font-size: 0.85rem;
+    line-height: 1.3;
+}
+
+.seat > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.seat.next {
+    border-color: #f3d9a4;
+}
+
+.seat.next .seat-name::before {
+    content: '\25B6 ';
+    color: #f3d9a4;
+    font-size: 0.7em;
+}
+
+.seat.out {
+    opacity: 0.55;
+}
+
+.seat-name {
+    font-weight: bold;
+}
+
+.seat-did {
+    min-height: 1.3em;
+    color: #b0c4de;
+}
+
+.seat.mine {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.seat.mine .seat-did:empty {
+    display: none;
+}
+
+/* ----- Dice ----- */
+
+.die {
+    display: inline-block;
+    box-sizing: border-box;
+    width: var(--die);
+    height: var(--die);
+    border: 1px solid #17212b;
+    border-radius: 18%;
+    background-color: #fff;
+    vertical-align: middle;
+}
+
+.die svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: #17212b;
+}
+
+.die.unknown {
+    border-color: #b0c4de;
+    background: repeating-linear-gradient(45deg, #285f96 0 4px, #3f7fb8 4px 8px);
+}
+
+/* Dice that count stand up and the others fade. */
+.die.match {
+    background-color: #f3d9a4;
+    transform: translateY(-3px);
+}
+
+.die.other {
+    opacity: 0.4;
+}
+
+.seat-dice {
+    --die: min(17cqw, 28px);
+    display: flex;
+    box-sizing: border-box;
+    gap: 3px;
+    height: 34px;
+    padding-top: 4px;
+}
+
+.seat {
+    container-type: inline-size;
+}
+
+.seat-did {
+    --die: 1.15em;
+}
+
+.small-bid {
+    display: inline-block;
+}
+
+.seat.loser {
+    border-color: #ffb3ba;
+    border-style: dashed;
+}
+
+.seat.mine {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 2px 14px;
+}
+
+.seat.mine .seat-dice {
+    --die: min(15cqw, 46px);
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    order: 3;
+    height: calc(var(--die) + 8px);
+    padding: 5px 0 3px;
+}
+
+/* ----- The bid ----- */
+
+.middle {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    min-height: 0;
+    color: #fff;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.middle > * {
+    flex-shrink: 0;
+}
+
+.middle > :empty {
+    display: none;
+}
+
+.bidder {
+    overflow: hidden;
+    max-width: 100%;
+    font-weight: 600;
+    text-overflow: ellipsis;
+}
+
+.big-bid {
+    --die: min(15cqw, 12cqh, 72px);
+    display: flex;
+    align-items: center;
+    gap: 0.1em;
+    font-size: min(13cqw, 10.5cqh, 60px);
+    font-weight: bold;
+    line-height: 1.1;
+    white-space: pre;
+}
+
+.counted {
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+/* ----- Bidding ----- */
+
+.picker,
+.actions {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    max-width: 460px;
+}
+
+.picker {
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.stepper {
+    display: flex;
+    align-items: center;
+}
+
+.stepper button {
+    width: 40px;
+    height: 44px;
+    border: none;
+    border-radius: 5px;
+    background-color: #b0c4de;
+    color: #2f4f4f;
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.stepper button:disabled,
+.face:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+#amount {
+    min-width: 1.6em;
+    color: #2f4f4f;
+    font-size: 1.4rem;
+    font-weight: bold;
+    text-align: center;
+}
+
+.faces {
+    display: flex;
+    flex: 1;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+.face {
+    --die: 30px;
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    max-width: 48px;
+    height: 44px;
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.face[aria-pressed='true'] {
+    border-color: #2f4f4f;
+    background-color: #f3d9a4;
+}
+
+.dock .actions .game-button {
+    flex: 1;
+    max-width: none;
+    padding: 8px 4px;
+}
+
+#bid {
+    flex: 1.5;
+}
+
+/* ----- Phones ----- */
+
+@media (max-width: 480px) {
+    body {
+        padding: 8px 5px;
+    }
+
+    .game {
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+        gap: 6px;
+    }
+
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -36px 6px 0 0;
+        font-size: 1.7rem;
+        line-height: 1.1;
+    }
+
+    .game .toolbar .game-button,
+    .game .game-select {
+        padding: 9px 5px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    .seat-dice {
+        --die: min(17cqw, 18px);
+        gap: 2px;
+        height: 22px;
+    }
+
+    .seat.mine .seat-dice {
+        --die: min(13cqw, 13cqh, 44px);
+    }
+
+    .middle {
+        gap: 2px;
+        font-size: 0.85rem;
+    }
+
+    .picker {
+        gap: 6px;
+    }
+
+    .face {
+        --die: 26px;
+    }
+
+    .turn {
+        min-height: 1.3em;
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .seat {
+        padding: 1px 5px;
+        font-size: 0.78rem;
+    }
+
+    .hint {
+        font-size: 0.8rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    body {
+        padding: 8px;
+    }
+
+    .game {
+        grid-template-columns: clamp(220px, 36vw, 250px) minmax(0, 1fr);
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+        grid-auto-rows: auto;
+        align-content: stretch;
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+        gap: 6px 12px;
+        max-width: none;
+    }
+
+    .game > .back-link,
+    .game h1.long-title {
+        grid-row: 1;
+        margin: 0;
+        padding: 3px 0;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .game h1.long-title {
+        justify-self: end;
+        font-size: 1.05rem;
+        line-height: 1.1;
+    }
+
+    .game .toolbar {
+        grid-row: 2;
+    }
+
+    .game .scores {
+        grid-row: 3;
+    }
+
+    .game .turn {
+        grid-row: 4;
+        font-size: 0.95rem;
+    }
+
+    .game .dock {
+        grid-row: 5;
+    }
+
+    .game .hint {
+        grid-row: 6;
+        font-size: 0.75rem;
+    }
+
+    .game > .board {
+        grid-row: 1 / -1;
+        align-self: stretch;
+        width: 100%;
+        height: auto;
+    }
+
+    .seat {
+        padding: 0 5px;
+        font-size: 0.75rem;
+    }
+
+    .seats,
+    .felt {
+        gap: 4px;
+    }
+
+    .rules-button {
+        padding: 3px 6px;
+    }
+
+    .lobby {
+        padding: 4px;
+    }
+
+    .lobby-start,
+    .lobby-wait {
+        gap: 4px;
+    }
+
+    .lobby-code {
+        font-size: 2rem;
+    }
+
+    .lobby-wait .game-button {
+        padding: 8px 20px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .toolbar {
+        gap: 5px 4px;
+    }
+
+    .game .toolbar .game-button,
+    .game .game-select {
+        padding: 7px 8px;
+        font-size: 0.75rem;
+    }
+
+    .middle {
+        font-size: 0.8rem;
+        gap: 2px;
+    }
+
+    .seat-dice {
+        --die: min(17cqw, 16px);
+        gap: 2px;
+        height: 20px;
+    }
+
+    .seat.mine .seat-dice {
+        --die: min(13cqw, 32px);
+    }
+
+    .face,
+    .stepper button {
+        height: 38px;
+    }
+
+    .stepper button {
+        width: 32px;
+    }
+
+    #amount {
+        min-width: 1.4em;
+        font-size: 1.2rem;
+    }
+
+    /* The faces in one row, and everything else in another. */
+    .dock {
+        display: grid;
+        grid-template-columns: auto 1fr 1fr;
+        align-content: start;
+        gap: 5px;
+    }
+
+    .dock > :not([hidden]) {
+        display: contents;
+    }
+
+    .faces {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        justify-content: center;
+    }
+
+    .stepper {
+        grid-row: 2;
+    }
+
+    .face {
+        --die: 26px;
+    }
+
+    .dock .actions .game-button {
+        min-height: 42px;
+        padding: 2px;
+        font-size: 0.75rem;
+    }
+
+    #bid {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    #call {
+        grid-column: 3;
+        grid-row: 2;
+    }
+
+    #next {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (orientation: landscape) and (max-width: 600px) {
+    .game > .back-link {
+        font-size: 0.8rem;
+    }
+
+    .game h1.long-title {
+        font-size: 0.9rem;
+    }
+}

@@ -1,0 +1,572 @@
+/* The board takes whatever height is left, so the page never scrolls. */
+.game {
+    height: calc(100vh - 40px);
+    height: calc(100dvh - 40px);
+    min-height: 280px;
+    max-width: 780px;
+    gap: 8px;
+}
+
+.game .scores {
+    min-height: 0;
+}
+
+/* The table shows everyone, so this is only for people who have gone. */
+.scores .player:not(.gone) {
+    display: none;
+}
+
+.turn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 1.4em;
+}
+
+.game > .board {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    container-type: size;
+    background-color: #2f7359;
+}
+
+.dock {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.dock .game-button {
+    width: 100%;
+    max-width: 320px;
+    min-height: 46px;
+    padding: 8px 12px;
+}
+
+.dock .game-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.hint {
+    font-size: 0.9rem;
+}
+
+.rules-button {
+    padding: 6px 8px;
+    border: none;
+    background: none;
+    color: #285f96;
+    font: inherit;
+    font-weight: bold;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Nothing can be pressed while a shared device changes hands. */
+.game:has(.pass-cover:not([hidden])) .felt,
+.game:has(.pass-cover:not([hidden])) .dock,
+.game.waiting .felt {
+    visibility: hidden;
+}
+
+.game.waiting .felt,
+.game.waiting .dock,
+.game.waiting .turn,
+.game.waiting .hint {
+    display: none;
+}
+
+/* Six long names have to fit while waiting for a game. */
+.lobby-start,
+.lobby-wait {
+    gap: 8px;
+}
+
+.lobby-players {
+    gap: 4px;
+}
+
+.lobby-players li {
+    padding: 2px 7px;
+    font-size: 0.8rem;
+}
+
+.felt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    /* Cards still moving after the screen turns could widen the page. */
+    overflow: hidden;
+    padding: 6px;
+}
+
+/* ----- Players ----- */
+
+.seats {
+    display: grid;
+    grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+    gap: 5px;
+}
+
+.seat {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 3px 7px;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background-color: #17212b;
+    color: #fff;
+    font-size: 0.85rem;
+    line-height: 1.3;
+}
+
+.seat > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.seat.next {
+    border-color: #f3d9a4;
+}
+
+.seat.next .seat-name::before {
+    content: '\25B6 ';
+    color: #f3d9a4;
+    font-size: 0.7em;
+}
+
+.seat.out {
+    opacity: 0.55;
+}
+
+.seat-name {
+    font-weight: bold;
+}
+
+.seat-did {
+    min-height: 1.3em;
+    color: #b0c4de;
+}
+
+.seat.mine {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.seat.mine .seat-did:empty {
+    display: none;
+}
+
+/* ----- Stock and discard ----- */
+
+.middle {
+    flex: 1 1 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    container-type: size;
+    min-height: 0;
+}
+
+.middle > * {
+    --w: min(16cqw, 66cqh, 84px);
+}
+
+.middle .card {
+    position: relative;
+    display: block;
+    cursor: inherit;
+}
+
+.stock {
+    position: relative;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.stock:disabled {
+    cursor: default;
+}
+
+.stock:not(:disabled) {
+    outline: 3px solid #f3d9a4;
+    outline-offset: 2px;
+}
+
+.stock-count {
+    position: absolute;
+    inset: auto 0 10%;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 1px 7px;
+    border-radius: 9px;
+    background-color: #17212b;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.suit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 88px;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.suit-mark {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 38px;
+    height: 38px;
+    margin: 2px 0;
+    border-radius: 50%;
+    background-color: #fff;
+    color: #252525;
+    font-size: 1.7rem;
+    line-height: 1;
+}
+
+.red {
+    color: #c0202f;
+}
+
+/* Six players on a small phone. */
+@container (max-height: 95px) {
+    .suit-label {
+        display: none;
+    }
+
+    .suit-mark {
+        width: 30px;
+        height: 30px;
+        font-size: 1.3rem;
+    }
+
+    .stock-count {
+        padding: 0 5px;
+        font-size: 0.7rem;
+    }
+}
+
+@container (max-height: 60px) {
+    .suit {
+        flex-direction: row;
+        gap: 6px;
+        width: 100px;
+    }
+}
+
+/* ----- Your hand ----- */
+
+.hand {
+    position: relative;
+    flex: 0 0 auto;
+    height: 38cqh;
+}
+
+.hand .card {
+    padding: 0;
+    font-family: inherit;
+    touch-action: manipulation;
+}
+
+.hand .card.covered {
+    cursor: default;
+}
+
+.hand .card:focus-visible {
+    outline: 3px solid #f3d9a4;
+}
+
+.hand .card.fresh {
+    box-shadow: 0 0 0 3px #f3d9a4;
+}
+
+/* ----- Naming a suit ----- */
+
+.chooser {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    border-radius: 8px;
+    background-color: rgba(23, 33, 43, 0.93);
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.chooser-suits {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: min(92%, 330px);
+}
+
+.chooser button {
+    min-height: 50px;
+    border: none;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #252525;
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.chooser button.red {
+    color: #c0202f;
+}
+
+.chooser button span {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.chooser .chooser-cancel {
+    min-height: 40px;
+    padding: 4px 18px;
+    background: none;
+    color: #fff;
+    text-decoration: underline;
+}
+
+/* ----- The end of a round ----- */
+
+.summary {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: 8px;
+    background-color: #2f7359;
+    color: #fff;
+}
+
+.summary-title {
+    margin: auto 0 2px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.summary-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 2px 12px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background-color: #17212b;
+    font-size: 0.9rem;
+}
+
+.summary-row:last-child {
+    margin-bottom: auto;
+}
+
+.summary-row.winner {
+    outline: 2px solid #f3d9a4;
+}
+
+.summary-name {
+    overflow: hidden;
+    font-weight: bold;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.summary-cards {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 3px;
+}
+
+.mini-card {
+    padding: 0 4px;
+    border-radius: 3px;
+    background-color: #fff;
+    color: #252525;
+    font-size: 0.85rem;
+    font-weight: bold;
+    line-height: 1.35;
+}
+
+.mini-card.red {
+    color: #c0202f;
+}
+
+/* ----- Phones ----- */
+
+@media (max-width: 480px) {
+    body {
+        padding: 8px 5px;
+    }
+
+    .game {
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+        gap: 6px;
+    }
+
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -36px 6px 0 0;
+        font-size: 1.7rem;
+        line-height: 1.1;
+    }
+
+    .game .toolbar .game-button,
+    .game .game-select {
+        padding: 9px 5px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+
+    .turn {
+        min-height: 1.3em;
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .seat {
+        padding: 1px 5px;
+        font-size: 0.78rem;
+    }
+
+    .hint {
+        font-size: 0.8rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    body {
+        padding: 8px;
+    }
+
+    .game {
+        grid-template-columns: clamp(190px, 33vw, 240px) minmax(0, 1fr);
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+        grid-auto-rows: auto;
+        align-content: stretch;
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+        gap: 6px 12px;
+        max-width: none;
+    }
+
+    .game > .back-link,
+    .game h1.long-title {
+        grid-row: 1;
+        margin: 0;
+        padding: 3px 0;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .game h1.long-title {
+        justify-self: end;
+        font-size: 1.05rem;
+        line-height: 1.1;
+    }
+
+    .game .toolbar {
+        grid-row: 2;
+    }
+
+    .game .scores {
+        grid-row: 3;
+    }
+
+    .game .turn {
+        grid-row: 4;
+        font-size: 0.95rem;
+    }
+
+    .game .dock {
+        grid-row: 5;
+    }
+
+    .game .hint {
+        grid-row: 6;
+        font-size: 0.75rem;
+    }
+
+    .game > .board {
+        grid-row: 1 / -1;
+        align-self: stretch;
+        width: 100%;
+        height: auto;
+    }
+
+    .seat {
+        padding: 0 5px;
+        font-size: 0.75rem;
+    }
+
+    .seats,
+    .felt {
+        gap: 4px;
+    }
+
+    .hand {
+        height: 40cqh;
+    }
+
+    .rules-button {
+        padding: 3px 6px;
+    }
+
+    .chooser {
+        gap: 6px;
+    }
+
+    .lobby {
+        padding: 4px;
+    }
+
+    .lobby-start,
+    .lobby-wait {
+        gap: 4px;
+    }
+
+    .lobby-code {
+        font-size: 2rem;
+    }
+
+    .lobby-wait .game-button {
+        padding: 8px 20px;
+    }
+}
+
+@media (orientation: landscape) and (max-width: 600px) {
+    .game > .back-link {
+        font-size: 0.8rem;
+    }
+
+    .game h1.long-title {
+        font-size: 0.9rem;
+    }
+}

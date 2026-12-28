@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crazy Eights - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="cards.css?v=1">
+    <link rel="stylesheet" href="online.css?v=2">
+    <link rel="stylesheet" href="party.css?v=1">
+    <link rel="stylesheet" href="crazy-eights.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="online.js?v=3" defer></script>
+    <script src="party.js?v=1" defer></script>
+    <script src="crazy-eights-rules.js?v=1" defer></script>
+    <script src="crazy-eights.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game" id="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1 class="long-title">Crazy Eights</h1>
+        <div class="toolbar">
+            <select class="game-select" id="mode" aria-label="Opponents">
+                <option value="easy">Computer: Easy</option>
+                <option value="hard">Computer: Hard</option>
+                <option value="local">Same Device</option>
+                <option value="online">Online</option>
+            </select>
+            <select class="game-select" id="players" aria-label="Number of players">
+                <option value="2">2 Players</option>
+                <option value="3">3 Players</option>
+                <option value="4" selected>4 Players</option>
+                <option value="5">5 Players</option>
+                <option value="6">6 Players</option>
+            </select>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+            <button type="button" class="game-button" id="leave" hidden>Leave</button>
+        </div>
+        <div class="scores" id="scores"></div>
+        <p class="turn" id="turn" role="status"></p>
+        <div class="board" id="board">
+            <div class="felt" id="felt">
+                <div class="seats" id="seats"></div>
+                <div class="middle">
+                    <button type="button" class="stock" id="stock"></button>
+                    <div class="pile" id="pile" role="img"></div>
+                    <div class="suit" id="suit"></div>
+                </div>
+                <div class="seat mine" id="mine"></div>
+                <div class="hand" id="hand" role="group" aria-label="Your cards"></div>
+                <div class="summary" id="summary" hidden></div>
+                <div class="chooser" id="chooser" role="group" aria-label="Name a suit" hidden></div>
+            </div>
+            <div id="lobby" hidden></div>
+        </div>
+        <div class="dock" id="dock">
+            <button type="button" class="game-button" id="act"></button>
+        </div>
+        <p class="hint">Tap a matching suit or rank. Eights are wild.
+            <button type="button" class="rules-button" id="rules">Rules</button></p>
+    </main>
+</body>
+</html>

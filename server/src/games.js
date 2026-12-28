@@ -1,11 +1,15 @@
 // The rules files are plain scripts that the pages also load, so each one adds
 // itself to globalThis.
+import '../../dictionary.js';
 import '../../backgammon-rules.js';
 import '../../checkers-rules.js';
 import '../../chess-rules.js';
+import '../../crazy-eights-rules.js';
 import '../../four-in-a-row-rules.js';
 import '../../go-rules.js';
+import '../../liars-dice-rules.js';
 import '../../light-trails-rules.js';
+import '../../poker-rules.js';
 import '../../reversi-rules.js';
 import '../../sea-battle-rules.js';
 import '../../snake-arena-rules.js';
@@ -47,9 +51,12 @@ export const games = {
     backgammon: globalThis.BackgammonRules,
     checkers: globalThis.CheckersRules,
     chess: globalThis.ChessRules,
+    'crazy-eights': globalThis.CrazyEightsRules,
     'four-in-a-row': globalThis.FourInARowRules,
     go: globalThis.GoRules,
+    'liars-dice': globalThis.LiarsDiceRules,
     'light-trails': globalThis.LightTrailsRules,
+    poker: globalThis.PokerRules,
     reversi: globalThis.ReversiRules,
     'sea-battle': globalThis.SeaBattleRules,
     'snake-arena': globalThis.SnakeArenaRules,

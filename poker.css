@@ -1,0 +1,617 @@
+/* The board takes whatever height is left, so the page never scrolls. */
+.game {
+    height: calc(100vh - 40px);
+    height: calc(100dvh - 40px);
+    min-height: 280px;
+    max-width: 780px;
+    gap: 8px;
+}
+
+.game .scores {
+    min-height: 0;
+}
+
+/* The table shows everyone, so this is only for people who have gone. */
+.scores .player:not(.gone) {
+    display: none;
+}
+
+.turn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 1.4em;
+}
+
+.game > .board {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    container-type: size;
+    background-color: #2f7359;
+}
+
+.dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.dock .game-button {
+    min-height: 46px;
+    padding: 6px 8px;
+}
+
+.dock .game-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.hint {
+    font-size: 0.9rem;
+}
+
+.rules-button {
+    padding: 6px 8px;
+    border: none;
+    background: none;
+    color: #285f96;
+    font: inherit;
+    font-weight: bold;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Nothing can be pressed while a shared device changes hands. */
+.game:has(.pass-cover:not([hidden])) .felt,
+.game:has(.pass-cover:not([hidden])) .dock,
+.game.waiting .felt {
+    visibility: hidden;
+}
+
+.game.waiting .felt,
+.game.waiting .dock,
+.game.waiting .turn,
+.game.waiting .hint {
+    display: none;
+}
+
+/* Six long names have to fit while waiting for a game. */
+.lobby-start,
+.lobby-wait {
+    gap: 8px;
+}
+
+.lobby-players {
+    gap: 4px;
+}
+
+.lobby-players li {
+    padding: 2px 7px;
+    font-size: 0.8rem;
+}
+
+.felt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+    padding: 6px;
+}
+
+/* ----- Players ----- */
+
+.seats {
+    display: grid;
+    grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+    gap: 5px;
+}
+
+.seat {
+    --w: 30px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 4px;
+    align-content: start;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 3px 7px;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background-color: #17212b;
+    color: #fff;
+    font-size: 0.85rem;
+    line-height: 1.3;
+}
+
+.seat > div {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.seat.next {
+    border-color: #f3d9a4;
+}
+
+.seat.next .seat-name::before {
+    content: '\25B6 ';
+    color: #f3d9a4;
+    font-size: 0.7em;
+}
+
+.seat.winner {
+    border: 2px double #bfe3cf;
+    background-color: #1f4a3b;
+}
+
+.seat.folded > * {
+    opacity: 0.5;
+}
+
+.seat-name,
+.seat-did {
+    grid-column: 1 / -1;
+}
+
+.seat-name {
+    display: flex;
+    grid-row: 1;
+    align-items: center;
+    gap: 4px;
+    font-weight: bold;
+}
+
+.seat-name span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.seat-chips {
+    grid-row: 2;
+    align-self: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.seat-did {
+    grid-row: 3;
+    min-height: 1.3em;
+    color: #b0c4de;
+}
+
+/* From an earlier round of betting. */
+.seat-did.old {
+    opacity: 0.55;
+}
+
+.seat .seat-cards {
+    display: flex;
+    grid-row: 2;
+    grid-column: 2;
+    gap: 2px;
+    overflow: visible;
+}
+
+.dealer {
+    flex-shrink: 0;
+    width: 1.35em;
+    border-radius: 50%;
+    background-color: #fff;
+    color: #17212b;
+    font-size: 0.85em;
+    font-weight: bold;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.seat.mine {
+    --w: min(13cqw, 13cqh, 62px);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    min-height: calc(var(--w) * 1.4 + 12px);
+}
+
+.seat.mine .seat-name,
+.seat.mine .seat-did,
+.my-hand {
+    grid-column: 1;
+}
+
+.my-hand {
+    grid-row: 4;
+    color: #f3d9a4;
+}
+
+.seat.mine .seat-cards {
+    align-self: center;
+    grid-row: 1 / 5;
+    gap: 4px;
+}
+
+/* ----- Cards ----- */
+
+.felt .card {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    cursor: default;
+}
+
+/* Big enough to read on the small cards. */
+.felt .corner {
+    top: 4%;
+    right: 0;
+    left: 0;
+    font-size: calc(var(--w) * 0.58);
+    text-align: center;
+}
+
+.felt .pip {
+    bottom: 4%;
+    font-size: calc(var(--w) * 0.6);
+}
+
+.card.empty {
+    border: 2px dashed rgba(255, 255, 255, 0.35);
+    background: none;
+}
+
+/* The cards that won stand up as well as changing color. */
+.card.best {
+    background-color: #f3d9a4;
+    transform: translateY(calc(var(--w) * -0.08));
+}
+
+.shared .card.fresh {
+    animation: turn-up 0.3s calc(var(--order) * 0.18s) both;
+}
+
+/* When betting stops early. poker.js has the same time for each card. */
+.suspense .shared .card.fresh {
+    animation-delay: calc(var(--order) * 0.7s);
+}
+
+.suspense .outcome,
+.suspense .seat-chips,
+.suspense .seat-did,
+.suspense .turn,
+.suspense .player-score {
+    visibility: hidden;
+}
+
+.suspense .card.best {
+    background-color: #fff;
+    transform: none;
+}
+
+.suspense .seat.winner {
+    border-color: transparent;
+    background-color: #17212b;
+}
+
+@keyframes turn-up {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+}
+
+/* ----- The middle ----- */
+
+.middle {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    container-type: size;
+    min-height: 0;
+    color: #fff;
+    font-size: 0.9rem;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.shared {
+    /* Leaves room for two or three lines of text below. */
+    --w: min(16cqw, (100cqh - 42px) / 1.4, 76px);
+    display: flex;
+    flex-shrink: 0;
+    gap: 5px;
+}
+
+.pot strong {
+    display: block;
+    font-size: 1.25em;
+}
+
+.outcome {
+    max-width: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    font-weight: 600;
+}
+
+/* ----- Betting ----- */
+
+.sizes,
+.actions {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    max-width: 480px;
+}
+
+.actions.off {
+    visibility: hidden;
+}
+
+.dock .actions .game-button {
+    flex: 1;
+}
+
+#fold,
+#raise {
+    flex: 0.8;
+}
+
+#stay {
+    flex: 1.4;
+}
+
+.dock #back {
+    flex: 0 0 auto;
+}
+
+.dock #confirm {
+    flex: 1 1 0;
+}
+
+#confirm.all-in {
+    background-color: #c0202f;
+    color: #fff;
+}
+
+#slider {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    accent-color: #285f96;
+    /* Dragging it shouldn't scroll or zoom the page. */
+    touch-action: none;
+}
+
+.dock #next {
+    width: 100%;
+    max-width: 320px;
+}
+
+.sizes button {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0;
+    border: 2px solid #8ea6c4;
+    border-radius: 5px;
+    background-color: #fff;
+    color: #2f4f4f;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.sizes button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shared .card.fresh {
+        animation: none;
+    }
+}
+
+/* ----- Phones ----- */
+
+@media (max-width: 480px) {
+    body {
+        padding: 8px 5px;
+    }
+
+    .game {
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+        gap: 6px;
+    }
+
+    .game h1.long-title {
+        align-self: flex-end;
+        margin: -36px 6px 0 0;
+        font-size: 1.7rem;
+        line-height: 1.1;
+    }
+
+    .game .toolbar .game-button,
+    .game .game-select {
+        padding: 9px 5px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+
+    .turn {
+        min-height: 1.3em;
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .seat {
+        --w: 18px;
+        padding: 0 5px;
+        font-size: 0.78rem;
+    }
+
+    .middle {
+        gap: 4px;
+        font-size: 0.8rem;
+    }
+
+    .dock .game-button {
+        font-size: 0.9rem;
+    }
+
+    .hint {
+        font-size: 0.8rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    body {
+        padding: 8px;
+    }
+
+    .game {
+        grid-template-columns: clamp(210px, 36vw, 250px) minmax(0, 1fr);
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+        grid-auto-rows: auto;
+        align-content: stretch;
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+        gap: 6px 12px;
+        max-width: none;
+    }
+
+    .game > .back-link,
+    .game h1.long-title {
+        grid-row: 1;
+        margin: 0;
+        padding: 3px 0;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .game h1.long-title {
+        justify-self: end;
+        font-size: 1.05rem;
+        line-height: 1.1;
+    }
+
+    .game .toolbar {
+        grid-row: 2;
+    }
+
+    .game .scores {
+        grid-row: 3;
+    }
+
+    .game .turn {
+        grid-row: 4;
+        font-size: 0.95rem;
+    }
+
+    .game .dock {
+        grid-row: 5;
+    }
+
+    .game .hint {
+        grid-row: 6;
+        font-size: 0.75rem;
+    }
+
+    .game > .board {
+        grid-row: 1 / -1;
+        align-self: stretch;
+        width: 100%;
+        height: auto;
+    }
+
+    .seat {
+        --w: 17px;
+        padding: 0 5px;
+        font-size: 0.75rem;
+    }
+
+    .middle {
+        gap: 3px;
+        font-size: 0.75rem;
+    }
+
+    .dock .game-button {
+        min-height: 42px;
+        padding: 3px 5px;
+        font-size: 0.8rem;
+    }
+
+    .dock,
+    .sizes,
+    .actions {
+        gap: 4px;
+    }
+
+    .sizes button {
+        height: 38px;
+        font-size: 0.7rem;
+        letter-spacing: -0.03em;
+    }
+
+    /* Makes room for the buttons above. */
+    .game.raising .toolbar,
+    .game.raising .hint {
+        display: none;
+    }
+
+    /* The slider needs a row to itself. */
+    #raising {
+        flex-wrap: wrap;
+    }
+
+    #slider {
+        flex: 1 0 100%;
+        order: -1;
+        height: 34px;
+    }
+
+    .seats,
+    .felt {
+        gap: 4px;
+    }
+
+    .rules-button {
+        padding: 3px 6px;
+    }
+
+    .lobby {
+        padding: 4px;
+    }
+
+    .lobby-start,
+    .lobby-wait {
+        gap: 4px;
+    }
+
+    .lobby-code {
+        font-size: 2rem;
+    }
+
+    .lobby-wait .game-button {
+        padding: 8px 20px;
+    }
+}
+
+@media (orientation: landscape) and (max-width: 600px) {
+    .game > .back-link {
+        font-size: 0.8rem;
+    }
+
+    .game h1.long-title {
+        font-size: 0.9rem;
+    }
+}

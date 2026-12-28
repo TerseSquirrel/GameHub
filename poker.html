@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poker - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="cards.css?v=1">
+    <link rel="stylesheet" href="online.css?v=2">
+    <link rel="stylesheet" href="party.css?v=1">
+    <link rel="stylesheet" href="poker.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="online.js?v=3" defer></script>
+    <script src="party.js?v=1" defer></script>
+    <script src="poker-rules.js?v=1" defer></script>
+    <script src="poker.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game" id="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1 class="long-title">Poker</h1>
+        <div class="toolbar">
+            <select class="game-select" id="mode" aria-label="Opponents">
+                <option value="easy">Computer: Easy</option>
+                <option value="hard">Computer: Hard</option>
+                <option value="local">Same Device</option>
+                <option value="online">Online</option>
+            </select>
+            <select class="game-select" id="players" aria-label="Number of players">
+                <option value="2">2 Players</option>
+                <option value="3">3 Players</option>
+                <option value="4" selected>4 Players</option>
+                <option value="5">5 Players</option>
+                <option value="6">6 Players</option>
+            </select>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+            <button type="button" class="game-button" id="leave" hidden>Leave</button>
+        </div>
+        <div class="scores" id="scores"></div>
+        <p class="turn" id="turn" role="status"></p>
+        <div class="board" id="board">
+            <div class="felt" id="felt">
+                <div class="seats" id="seats"></div>
+                <div class="middle">
+                    <div class="shared" id="shared" role="img"></div>
+                    <div class="pot" id="pot"></div>
+                    <div class="outcome" id="outcome" role="status"></div>
+                </div>
+                <div class="seat mine" id="mine"></div>
+            </div>
+            <div id="lobby" hidden></div>
+        </div>
+        <div class="dock" id="dock">
+            <div class="sizes" id="sizes" role="group" aria-label="How much to raise" hidden>
+                <button type="button" id="less" aria-label="Less">&minus;</button>
+                <button type="button" id="size-least">Min</button>
+                <button type="button" id="size-half" aria-label="Half the pot">&frac12; Pot</button>
+                <button type="button" id="size-pot">Pot</button>
+                <button type="button" id="size-most">All In</button>
+                <button type="button" id="greater" aria-label="More">+</button>
+            </div>
+            <div class="actions" id="raising" hidden>
+                <button type="button" class="game-button" id="back">Back</button>
+                <input type="range" id="slider" aria-label="Raise to">
+                <button type="button" class="game-button" id="confirm"></button>
+            </div>
+            <div class="actions" id="choices">
+                <button type="button" class="game-button" id="fold">Fold</button>
+                <button type="button" class="game-button" id="stay"></button>
+                <button type="button" class="game-button" id="raise"></button>
+            </div>
+            <button type="button" class="game-button" id="next" hidden></button>
+        </div>
+        <p class="hint">Tap to bet. Play chips only.
+            <button type="button" class="rules-button" id="rules">Rules</button></p>
+    </main>
+</body>
+</html>

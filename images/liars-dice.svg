@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
+    <rect width="200" height="150" fill="#2f7359"/>
+    <ellipse cx="100" cy="124" rx="84" ry="10" fill="#17212b" opacity="0.35"/>
+    <g transform="rotate(-22 92 60)">
+        <path d="M54 22Q56 12 92 12T130 22L142 96Q142 108 92 108T42 96Z" fill="#285f96" stroke="#17212b" stroke-width="2"/>
+        <path d="M44 86Q46 97 92 97T140 86L142 96Q142 108 92 108T42 96Z" fill="#3f7fb8"/>
+        <path d="M53 30Q58 40 92 40T131 30" fill="none" stroke="#b0c4de" stroke-width="3"/>
+    </g>
+    <g stroke="#17212b" stroke-width="1.5" fill="#fff">
+        <rect x="58" y="92" width="32" height="32" rx="6" transform="rotate(-8 74 108)"/>
+        <rect x="100" y="94" width="32" height="32" rx="6" transform="rotate(12 116 110)"/>
+        <rect x="142" y="84" width="32" height="32" rx="6" transform="rotate(-14 158 100)"/>
+    </g>
+    <g fill="#17212b">
+        <g transform="rotate(-8 74 108)"><circle cx="66" cy="100" r="3"/><circle cx="82" cy="100" r="3"/><circle cx="74" cy="108" r="3"/><circle cx="66" cy="116" r="3"/><circle cx="82" cy="116" r="3"/></g>
+        <circle cx="116" cy="110" r="4" fill="#c0202f"/>
+        <g transform="rotate(-14 158 100)"><circle cx="150" cy="92" r="3"/><circle cx="166" cy="92" r="3"/><circle cx="158" cy="100" r="3"/><circle cx="150" cy="108" r="3"/><circle cx="166" cy="108" r="3"/></g>
+    </g>
+</svg>
