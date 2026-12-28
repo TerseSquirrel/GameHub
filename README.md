@@ -6,7 +6,7 @@ Play it here: https://achey.net/GameHub/
 
 ## Status
 
-The project is just getting started. The index page lists the planned games as "Coming Soon" placeholders, and none are playable yet.
+The project is just getting started. 2048 is playable. The other games on the index page are "Coming Soon" placeholders.
 
 ## How it works
 

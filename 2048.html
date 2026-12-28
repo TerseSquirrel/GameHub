@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2048 - Game Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="2048.css">
+    <script src="2048.js" defer></script>
+</head>
+<body>
+    <main class="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1>2048</h1>
+        <div class="toolbar">
+            <div class="score-box">
+                <span class="score-label">Score</span>
+                <span class="score-value" id="score">0</span>
+            </div>
+            <div class="score-box">
+                <span class="score-label">Best</span>
+                <span class="score-value" id="best">0</span>
+            </div>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+        </div>
+        <div class="board" id="board" role="group" aria-label="2048 board">
+            <div class="cells" id="cells" aria-hidden="true"></div>
+            <div class="tiles" id="tiles"></div>
+        </div>
+        <p class="hint">Swipe or use the arrow keys to slide the tiles. Matching tiles merge.</p>
+    </main>
+
+    <div class="game-over-overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+        <div class="game-over-content">
+            <div class="game-over-title" id="overlay-title"></div>
+            <p id="overlay-message"></p>
+            <div class="overlay-buttons">
+                <button type="button" class="game-button" id="keep-playing">Keep Playing</button>
+                <button type="button" class="game-button" id="overlay-new-game">New Game</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

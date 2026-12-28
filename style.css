@@ -78,8 +78,8 @@ a {
     z-index: 1000;
 }
 
-.game-over-overlay.hidden {
-    display: none;
+.game-over-overlay.visible {
+    display: flex;
 }
 
 .game-over-content {

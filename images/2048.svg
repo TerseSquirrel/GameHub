@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
+    <rect width="200" height="150" fill="#f0f0f0"/>
+    <rect x="35" y="10" width="130" height="130" rx="8" fill="#8ea6c4"/>
+    <g font-family="Segoe UI, Tahoma, Verdana, sans-serif" font-size="34" font-weight="bold" text-anchor="middle">
+        <rect x="42" y="17" width="55" height="55" rx="5" fill="#f1f5fa"/>
+        <text x="69.5" y="57" fill="#2f4f4f">2</text>
+        <rect x="103" y="17" width="55" height="55" rx="5" fill="#f3d9a4"/>
+        <text x="130.5" y="57" fill="#2f4f4f">0</text>
+        <rect x="42" y="78" width="55" height="55" rx="5" fill="#cc5a3a"/>
+        <text x="69.5" y="118" fill="#fff">4</text>
+        <rect x="103" y="78" width="55" height="55" rx="5" fill="#285f96"/>
+        <text x="130.5" y="118" fill="#fff">8</text>
+    </g>
+</svg>
