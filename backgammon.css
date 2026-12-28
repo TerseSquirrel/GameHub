@@ -115,33 +115,6 @@
     justify-content: flex-end;
 }
 
-/* Where the picked checker can go. */
-.point.target::before {
-    background-color: #f3d9a4;
-}
-
-.tray.target {
-    background-color: rgba(243, 217, 164, 0.5);
-}
-
-.target::after {
-    content: '';
-    position: absolute;
-    bottom: calc(var(--unit) * 5 - var(--unit) * 0.75);
-    left: 25%;
-    z-index: 3;
-    width: 50%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background-color: #f3d9a4;
-    box-shadow: 0 0 0 2px #17212b;
-}
-
-.target.top::after {
-    top: calc(var(--unit) * 5 - var(--unit) * 0.75);
-    bottom: auto;
-}
-
 /* Where the last turn's checkers came from. */
 .point.left {
     box-shadow: inset 0 -4px #f3d9a4;
@@ -207,13 +180,6 @@
     border-width: max(3px, var(--unit) * 0.13);
     border-color: #efb23e;
     box-shadow: 0 0 0 1px #17212b;
-}
-
-.checker.picked {
-    border-color: #17212b;
-    background: #f3d9a4;
-    color: #17212b;
-    box-shadow: 0 0 0 2px #fff;
 }
 
 /* Moved in the last turn. */
@@ -353,6 +319,10 @@
 }
 
 @media (orientation: landscape) and (max-height: 480px) and (max-width: 640px) {
+    .game {
+        row-gap: 4px;
+    }
+
     .toolbar {
         gap: 5px;
     }

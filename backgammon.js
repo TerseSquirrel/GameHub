@@ -5,6 +5,8 @@
     const { BAR, OFF, CHECKERS } = Rules;
     const SIDES = ['White', 'Black'];
     const STEP_MS = 380;
+    // How long the dice rattle, in seconds.
+    const ROLL_SOUND = 0.55;
 
     // The board is 14 columns wide and 12 rows high, measured in checkers.
     const BAR_COLUMN = 6;
@@ -231,11 +233,14 @@
     // ----- Turn in progress -----
 
     // Only the room or the shared code changes the real state. The steps taken
-    // so far are kept here until the player is done, with a list for each tap.
+    // so far, as [place, die], are kept here until the player is done.
     let info = null;
     let shownView = '';
     let pending = [];
-    let picked = null;
+    // The step just undone, or null. Tapping that checker again uses another die.
+    let undone = null;
+    // Whether the dice in the latest state have yet to be shown.
+    let isNewRoll = false;
     // The other player's turn being shown step by step, or null.
     let replay = null;
     let replayTimer = 0;
@@ -243,7 +248,7 @@
     function current() {
         let { sides } = info.view;
         let dice = Rules.diceToPlay(info.view.dice);
-        for (const [from, die] of pending.flat()) {
+        for (const [from, die] of pending) {
             sides = Rules.step(sides, info.me, from, die);
             dice = Rules.without(dice, die);
         }
@@ -251,53 +256,37 @@
         return { sides, dice, steps };
     }
 
-    // Everywhere one checker can go, as place => list of [place, die]. It can go
-    // several steps at once, unless the way there makes a difference.
-    function routes({ sides, dice }, from) {
-        const found = new Map();
-        const visit = (board, left, place, path) => {
-            for (const next of Rules.options(board, info.me, left)) {
-                if (next.from === place) {
-                    const to = Math.max(OFF, place - next.die);
-                    const route = { path: [...path, [place, next.die]], end: String(next.sides) };
-                    found.set(to, [...(found.get(to) || []), route]);
-                    if (to !== OFF) {
-                        visit(next.sides, Rules.without(left, next.die), to, route.path);
-                    }
-                }
-            }
-        };
-        visit(sides, dice, from, []);
-        return new Map([...found].flatMap(([to, list]) => {
-            // The smaller die is enough when both could take a checker off.
-            list.sort((a, b) => a.path.length - b.path.length || a.path[0][1] - b.path[0][1]);
-            const isClear = list[0].path.length === 1
-                || list.every(({ end }) => end === list[0].end);
-            return isClear ? [[to, list[0].path]] : [];
-        }));
-    }
-
-    // A checker on the bar has to go first, so it is already picked.
-    function pickedPlace({ sides, steps }) {
-        return picked ?? (steps.length && sides[info.me][BAR] ? BAR : null);
-    }
-
+    // A tapped checker moves by the highest die it can. Undo is there for anyone
+    // who wanted something else.
     function press(spot) {
-        const now = current();
-        if (!now.steps.length) {
+        const place = placeOf(spot, info.me);
+        const dice = current().steps.filter(({ from }) => from === place)
+            .map(({ die }) => die).sort((a, b) => b - a);
+        if (!dice.length) {
             return;
         }
-        const place = placeOf(spot, info.me);
-        const from = pickedPlace(now);
-        const path = from === null ? null : routes(now, from).get(place);
-        if (path) {
-            pending.push(path);
-            picked = null;
-        } else {
-            const canMove = now.steps.some((step) => step.from === place);
-            picked = canMove && place !== picked ? place : null;
-        }
+        const refused = undone?.[0] === place ? dice.indexOf(undone[1]) : -1;
+        pending.push([place, dice[(refused + 1) % dice.length]]);
+        undone = null;
         versus.redraw();
+    }
+
+    // ----- Sounds -----
+
+    const isAgainstSomeone = () => info.mode !== 'local';
+
+    // Lets a player know that the other one hit their checker.
+    function soundHit(before, after) {
+        if (isAgainstSomeone() && after[info.viewer][BAR] > before[info.viewer][BAR]) {
+            Sound.tones([330, 208], { type: 'triangle', volume: 0.5 });
+        }
+    }
+
+    function soundRoll() {
+        Sound.dice();
+        if (isAgainstSomeone() && info.view.turn === info.viewer) {
+            Sound.tones([659, 880], { delay: ROLL_SOUND });
+        }
     }
 
     // ----- Showing the other player's turn -----
@@ -310,7 +299,9 @@
     function nextReplayStep() {
         const next = replay.steps.shift();
         if (next) {
-            replay.sides = Rules.step(replay.sides, replay.seat, ...next);
+            const before = replay.sides;
+            replay.sides = Rules.step(before, replay.seat, ...next);
+            soundHit(before, replay.sides);
             replay.left = Rules.without(replay.left, next[1]);
             replayTimer = setTimeout(nextReplayStep, STEP_MS);
         } else {
@@ -332,11 +323,16 @@
         info = next;
         shownView = text;
         pending = [];
-        picked = null;
+        undone = null;
+        isNewRoll = !next.isWaiting;
         const { last, turns, sides } = next.view;
         if (before && last && before.mode === next.mode && before.view.turns === turns - 1
-            && String(before.sides) !== String(sides) && !reducedMotion.matches) {
-            startReplay(before.view.sides, last);
+            && String(before.sides) !== String(sides)) {
+            if (reducedMotion.matches) {
+                soundHit(before.view.sides, sides);
+            } else {
+                startReplay(before.view.sides, last);
+            }
         }
     }
 
@@ -433,7 +429,6 @@
                         ? stack.length : '';
                     checker.el.classList.toggle('off', place === OFF);
                     checker.el.classList.toggle('movable', isLast && marks.movable(seat, place));
-                    checker.el.classList.toggle('picked', isLast && marks.isPicked(seat, place));
                     checker.el.classList.toggle('moved',
                         place !== OFF && height >= stack.length - marks.moved(seat, place));
                 });
@@ -483,25 +478,20 @@
         const { view, viewer, me, mode, isWaiting, canPlay } = info;
         const now = current();
         const sides = replay ? replay.sides : now.sides;
-        const from = pickedPlace(now);
-        const targets = from === null ? new Map() : routes(now, from);
         const last = replay || pending.length ? null : view.last;
         const arrived = changes(last);
 
         drawCheckers(sides, {
             movable: (seat, place) => seat === me && now.steps.some((step) => step.from === place),
-            isPicked: (seat, place) => seat === me && place === from,
             moved: (seat, place) => (seat === last?.seat ? Math.max(0, arrived[place]) : 0),
         });
         for (const spot of spots) {
-            const isTarget = targets.has(placeOf(spot, me));
+            const isOpen = now.steps.some((step) => step.from === placeOf(spot, me));
             const isLeft = Boolean(last) && arrived[placeOf(spot, last.seat)] < 0;
-            spot.button.classList.toggle('target', isTarget);
             spot.button.classList.toggle('left', isLeft);
-            spot.button.classList.toggle('open', isTarget
-                || now.steps.some((step) => step.from === placeOf(spot, me)));
+            spot.button.classList.toggle('open', isOpen);
             spot.button.setAttribute('aria-label',
-                `${describeSpot(spot, sides)}${isTarget ? ', can move here' : ''}`);
+                `${describeSpot(spot, sides)}${isOpen ? ', can move' : ''}`);
             if (spot.kind === 'tray') {
                 spot.button.firstChild.textContent = sides[spot.isTop ? 1 - viewer : viewer][OFF] || '';
             }
@@ -514,11 +504,15 @@
             drawDice(shown.seat, Rules.diceToPlay(shown.dice), shown.left);
         } else {
             drawDice(view.turn, Rules.diceToPlay(view.dice), now.dice);
+            if (isNewRoll) {
+                isNewRoll = false;
+                soundRoll();
+            }
         }
         const pips = [viewer, 1 - viewer].map((seat) => pipsLeft(sides[seat]));
         pipsEl.textContent = pips.join(' - ');
-        hintEl.textContent = `Tap a ringed checker, then a spot. Get home (${mode === 'local'
-            ? 'White bottom right, Black top right' : 'bottom right'}), then off.`;
+        hintEl.textContent = `Tap a ringed checker. For the other die, undo and tap again. Home is ${
+            mode === 'local' ? 'bottom right (White) or top right (Black)' : 'bottom right'}.`;
         undoEl.hidden = !canPlay;
         doneEl.hidden = !canPlay;
         undoEl.disabled = !pending.length;
@@ -558,12 +552,11 @@
     // ----- Input -----
 
     undoEl.addEventListener('click', () => {
-        pending.pop();
-        picked = null;
+        undone = pending.pop();
         versus.redraw();
     });
 
-    doneEl.addEventListener('click', () => versus.play(pending.flat()));
+    doneEl.addEventListener('click', () => versus.play(pending));
 
     spotsEl.addEventListener('keydown', (event) => {
         const step = {

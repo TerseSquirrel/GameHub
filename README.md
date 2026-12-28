@@ -27,6 +27,7 @@ Two player and multiplayer games can be played against the computer, on one devi
 - `versus.js` runs the parts every two player game shares: opponents, turns, scores and saving.
 - `party.js` does the same for games with more players, where the host starts each round and people can join or leave.
 - `online.js` connects a page to its room.
+- `sound.js` makes the sounds. Only Backgammon uses it so far.
 - `dictionary.js` has the words allowed in Crossword Tiles and Word Grid. The service uses it too.
 - To try it locally, run `npx wrangler dev` in `server/`, serve this folder on another port, such as with `python -m http.server 8000`, and open http://localhost:8000. Pages on `localhost` use the local service.
 - To deploy the service, run `npx wrangler deploy` in `server/`.
