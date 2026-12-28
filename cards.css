@@ -1,0 +1,192 @@
+/* Shared by the card games. cards.js sets --w, the card width. */
+.game {
+    --controls-height: 275px;
+    max-width: 940px;
+    padding: 0 6px;
+}
+
+.game > .table {
+    container-type: normal;
+    box-sizing: border-box;
+    width: 100%;
+    height: clamp(280px, 100vh - var(--controls-height), 800px);
+    height: clamp(280px, 100dvh - var(--controls-height), 800px);
+    aspect-ratio: auto;
+    overflow: hidden;
+    background-color: #2f7359;
+    touch-action: none;
+}
+
+.game .toolbar .game-button,
+.game .game-select {
+    padding: 9px 16px;
+}
+
+.slot,
+.card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--w);
+    height: calc(var(--w) * 1.4);
+    border-radius: calc(var(--w) * 0.08);
+}
+
+.slot {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    color: rgba(255, 255, 255, 0.45);
+    font-size: calc(var(--w) * 0.55);
+    line-height: 1;
+}
+
+.card {
+    border: 1px solid #7d8a96;
+    background-color: #fff;
+    color: #252525;
+    cursor: pointer;
+    transition: transform 0.18s ease-out;
+}
+
+.card.red {
+    color: #c0202f;
+}
+
+.card.down {
+    border: calc(var(--w) * 0.05) solid #fff;
+    outline: 1px solid #7d8a96;
+    outline-offset: -1px;
+    background: repeating-linear-gradient(45deg, #285f96 0 5px, #3f7fb8 5px 10px);
+}
+
+.card.down > * {
+    visibility: hidden;
+}
+
+.card.dragging,
+.table.still .card {
+    transition: none;
+}
+
+.card.dragging {
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+.corner {
+    position: absolute;
+    top: calc(var(--w) * 0.05);
+    left: calc(var(--w) * 0.08);
+    font-size: calc(var(--w) * 0.36);
+    font-weight: bold;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.pip {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--w) * 0.1);
+    left: 0;
+    font-size: calc(var(--w) * 0.68);
+    line-height: 1;
+    text-align: center;
+}
+
+.card.shake > * {
+    animation: shake 0.25s;
+}
+
+@keyframes shake {
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 185px;
+        gap: 8px;
+        padding: 0;
+    }
+
+    .game h1 {
+        align-self: flex-end;
+        margin: -38px 6px 0 0;
+        font-size: 2rem;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    .score-box {
+        min-width: 54px;
+        padding: 2px 8px;
+    }
+
+    .game .toolbar .game-button,
+    .game .game-select {
+        padding: 9px 10px;
+        font-size: 0.85rem;
+    }
+
+    .hint {
+        display: none;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game {
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 8px 12px;
+        max-width: none;
+        padding: 0;
+    }
+
+    .game h1 {
+        margin: 0;
+        font-size: 1.5rem;
+    }
+
+    .game > .table {
+        width: 100%;
+        height: calc(100vh - 20px);
+        height: calc(100dvh - 20px);
+    }
+
+    .toolbar {
+        gap: 5px;
+    }
+
+    .score-box {
+        min-width: 42px;
+        padding: 2px 4px;
+    }
+
+    .score-value {
+        font-size: 0.95rem;
+    }
+
+    .score-label {
+        font-size: 0.65rem;
+    }
+
+    .game .toolbar .game-button,
+    .game .game-select {
+        padding: 7px 8px;
+        font-size: 0.75rem;
+    }
+
+    .hint {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card {
+        transition: none;
+    }
+}

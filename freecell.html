@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreeCell - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="cards.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="cards.js?v=1" defer></script>
+    <script src="freecell.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1>FreeCell</h1>
+        <div class="toolbar">
+            <div class="score-box">
+                <span class="score-label">Moves</span>
+                <span class="score-value" id="moves">0</span>
+            </div>
+            <div class="score-box">
+                <span class="score-label">Time</span>
+                <span class="score-value" id="time">0:00</span>
+            </div>
+            <div class="score-box" title="Fastest win">
+                <span class="score-label">Best</span>
+                <span class="score-value" id="best">-</span>
+            </div>
+        </div>
+        <div class="toolbar">
+            <button type="button" class="game-button" id="undo">Undo</button>
+            <button type="button" class="game-button" id="restart">Restart</button>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+        </div>
+        <div class="board table" id="board" role="group" aria-label="FreeCell table"></div>
+        <p class="hint">Click a card to send it to the best spot, or drag it where you want.</p>
+    </main>
+</body>
+</html>
