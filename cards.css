@@ -66,6 +66,18 @@
     color: #c0202f;
 }
 
+.slot[hidden] {
+    display: none;
+}
+
+.card.covered:not(.down) {
+    background-color: #c3ccd3;
+}
+
+.card.selected {
+    background-color: #f3d9a4;
+}
+
 .card.down {
     border: calc(var(--w) * 0.05) solid #fff;
     outline: 1px solid #7d8a96;

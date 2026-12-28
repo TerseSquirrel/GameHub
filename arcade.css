@@ -1,0 +1,49 @@
+/* Shared by the arcade games that draw on a canvas and can be paused. */
+.stage {
+    position: relative;
+    border: 3px solid #2f4f4f;
+    border-radius: 4px;
+    background-color: #17212b;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The Play and Resume button, which covers the stage. */
+.cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background-color: rgba(23, 33, 43, 0.8);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.cover[hidden] {
+    display: none;
+}
+
+.cover-title {
+    padding: 10px 22px;
+    border-radius: 5px;
+    background-color: #b0c4de;
+    color: #2f4f4f;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
