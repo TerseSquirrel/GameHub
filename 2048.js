@@ -190,12 +190,12 @@
     }
 
     function showOverlay() {
-        overlayTitleEl.textContent = over ? 'Game Over' : 'You Win!';
+        overlayTitleEl.textContent = over ? 'Game Over' : 'Congratulations!';
         overlayTitleEl.classList.toggle('lose', over);
         overlayTitleEl.classList.toggle('win', !over);
         overlayMessageEl.textContent = over
             ? `No moves left. You scored ${score}.`
-            : `You made the ${WIN_VALUE} tile!`;
+            : `You reached ${WIN_VALUE}! Continue this game or start a new one?`;
         keepPlayingEl.hidden = over;
         overlayEl.classList.add('visible');
         (over ? overlayNewGameEl : keepPlayingEl).focus();

@@ -19,6 +19,10 @@ The project is just getting started. 2048 is playable. The other games on the in
 
 Clone the repository and open `index.html` in a browser. There is nothing to install or build.
 
+## Updating CSS or JavaScript
+
+Pages load these files with a version number, such as `style.css?v=2`. Raise the number in every page that uses a file whenever that file changes, so browsers don't mix old and new versions.
+
 ## License
 
 [MIT](LICENSE)
