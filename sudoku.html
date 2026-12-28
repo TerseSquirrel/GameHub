@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku - Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="game.css?v=1">
+    <link rel="stylesheet" href="sudoku.css?v=1">
+    <script src="game.js?v=1" defer></script>
+    <script src="sudoku-puzzles.js?v=1" defer></script>
+    <script src="sudoku.js?v=1" defer></script>
+</head>
+<body>
+    <main class="game">
+        <a href="index.html" class="back-link">&larr; Game Hub</a>
+        <h1>Sudoku</h1>
+        <div class="toolbar">
+            <select class="game-select" id="level" aria-label="Difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+            <div class="score-box">
+                <span class="score-label">Time</span>
+                <span class="score-value" id="time">0:00</span>
+            </div>
+            <div class="score-box" title="Fastest solve">
+                <span class="score-label">Best</span>
+                <span class="score-value" id="best">-</span>
+            </div>
+            <button type="button" class="game-button" id="new-game">New Game</button>
+        </div>
+        <div class="board" id="board" role="group" aria-label="Sudoku grid">
+            <div class="grid" id="grid"></div>
+        </div>
+        <div class="pad" id="pad" role="group" aria-label="Numbers"></div>
+        <div class="toolbar tools">
+            <button type="button" class="game-button" id="notes" aria-pressed="false">Notes</button>
+            <button type="button" class="game-button" id="erase">Erase</button>
+            <button type="button" class="game-button" id="undo">Undo</button>
+            <button type="button" class="game-button" id="check" aria-live="polite">Check</button>
+        </div>
+        <p class="hint">Keys: 1-9 to fill, Shift + 1-9 for notes, arrows to move, Delete to erase, Ctrl + Z to undo.</p>
+    </main>
+</body>
+</html>

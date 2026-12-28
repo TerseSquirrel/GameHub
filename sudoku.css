@@ -1,0 +1,191 @@
+.game {
+    --controls-height: 325px;
+}
+
+.game .toolbar .game-button,
+.game .game-select {
+    padding: 8px 12px;
+}
+
+.board {
+    --thick: 2px solid #2f4f4f;
+    box-sizing: border-box;
+    border: var(--thick);
+    border-radius: 4px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-rows: repeat(9, minmax(0, 1fr));
+    gap: 1px;
+    position: absolute;
+    inset: 0;
+}
+
+.cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background-color: #fff;
+    color: #285f96;
+    font-family: inherit;
+    font-size: 7cqw;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Heavier lines between the boxes. */
+.cell:nth-child(9n + 3),
+.cell:nth-child(9n + 6) {
+    border-right: var(--thick);
+}
+
+.cell:nth-child(n + 19):nth-child(-n + 27),
+.cell:nth-child(n + 46):nth-child(-n + 54) {
+    border-bottom: var(--thick);
+}
+
+.cell:focus {
+    outline: none;
+}
+
+.cell.given {
+    color: #252525;
+    font-weight: bold;
+}
+
+.cell.related { background-color: #e6edf6; }
+.cell.same { background-color: #b9d0ea; }
+.cell.conflict { color: #c0202f; }
+.cell.wrong { background-color: #f3b6b6; }
+.cell.selected { background-color: #f3d9a4; }
+
+.cell.wrong.selected {
+    box-shadow: inset 0 0 0 3px #c0202f;
+}
+
+.notes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: #2f4f4f;
+    font-size: 2.9cqw;
+}
+
+.pad {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+}
+
+.pad button {
+    height: 48px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background-color: #b0c4de;
+    color: #2f4f4f;
+    font: inherit;
+    font-size: 1.6rem;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.pad button.used {
+    opacity: 0.35;
+}
+
+.pad.noting button {
+    background-color: #dfe8f3;
+    font-size: 1.1rem;
+}
+
+.tools {
+    gap: 6px;
+}
+
+.tools .game-button {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+#notes[aria-pressed="true"] {
+    background-color: #2f4f4f;
+    color: #fff;
+}
+
+@media (hover: none), (max-width: 480px) {
+    .hint {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .game {
+        --controls-height: 250px;
+    }
+
+    .game h1 {
+        margin-top: -38px;
+        font-size: 2rem;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    .score-box {
+        min-width: 50px;
+        padding: 2px 6px;
+    }
+
+    .game .toolbar .game-button,
+    .game .game-select {
+        padding: 8px 6px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+    .game h1 {
+        justify-self: end;
+        margin: -38px 30px 0 0;
+        font-size: 1.75rem;
+    }
+
+    .game > .board {
+        align-self: start;
+    }
+
+    .toolbar {
+        gap: 6px;
+    }
+
+    .score-box {
+        min-width: 44px;
+        padding: 2px 4px;
+    }
+
+    .game .toolbar .game-button,
+    .game .game-select {
+        padding: 8px 4px;
+        font-size: 0.75rem;
+    }
+
+    .hint {
+        display: none;
+    }
+}
